@@ -234,7 +234,7 @@
         <div class="rise" style="--d:1"><span class="eyebrow">8º B · semana 3 de 8</span><h1 class="title">Boa tarde, Luana.</h1></div>
         <div class="card rise" style="--d:2;margin-top:18px;padding:16px 10px 18px">
           <div class="rodawrap">${A.roda({ links: links() })}
-            <div class="rcenter"><b data-count="${n}">0</b><span>pontes da turma<br>nesta semana</span></div></div>
+            <div class="rcenter"><b data-count="${n}">0</b><span>pontes<br>nesta semana</span></div></div>
           <p class="small center" style="margin-top:6px">Cada linha é um gesto bom entre dois colegas.</p>
         </div>
         <div class="card ink rise" style="--d:3;margin-top:12px">
@@ -258,7 +258,7 @@
         <div class="section rise" style="--d:5"><span class="eyebrow">A turma</span>
           <div class="card">
             <div class="row between"><span class="h3">Junta há 6 dias seguidos</span><span class="small">esta semana</span></div>
-            <div class="row between" style="margin-top:14px">${days.map((d, i) => `<div style="display:flex;flex-direction:column;align-items:center;gap:6px"><i class="sc-pop" style="--d:${0.3 + i * 0.06}s;display:block;width:30px;height:30px;border-radius:50%;${i < 6 ? 'background:#1F1E1C' : 'border:1px dashed #BDB4A6'}"></i><span class="small" style="font-size:11px;font-weight:600">${d}</span></div>`).join('')}</div>
+            <div class="row between" style="margin-top:14px;gap:4px">${days.map((d, i) => `<div style="display:flex;flex-direction:column;align-items:center;gap:6px"><i class="sc-pop" style="--d:${0.3 + i * 0.06}s;display:block;width:28px;height:28px;border-radius:50%;${i < 6 ? 'background:#1F1E1C' : 'border:1px dashed #BDB4A6'}"></i><span class="small" style="font-size:11px;font-weight:600">${d}</span></div>`).join('')}</div>
             <p class="small" style="margin-top:12px">Conta quando a maioria participa no dia. Ninguém perde nada por faltar.</p>
           </div>
           <button class="card tap row" style="margin-top:10px" data-act="toPontes">
@@ -467,7 +467,7 @@
             const c = C[r.from], cho = S.reactions[i];
             return `<div class="card">
               <div class="row" style="align-items:flex-start">${A.avatar(c, 40)}<div class="grow"><span class="h3">${nm(c)}</span> <span class="small">· ${r.when}</span><p style="font-family:var(--serif);font-size:19px;line-height:1.3;margin-top:4px">“${r.msg}”</p></div></div>
-              <div class="row" style="gap:6px;margin-top:14px">${reacts.map(([ic, lb]) => `<button class="pillbtn" data-act="react" data-i="${i}" data-r="${ic}" aria-pressed="${cho === ic}">${I(ic, 16)} ${lb}</button>`).join('')}</div>
+              <div class="reacts">${reacts.map(([ic, lb]) => `<button class="pillbtn" data-act="react" data-i="${i}" data-r="${ic}" aria-pressed="${cho === ic}">${I(ic, 16)} ${lb}</button>`).join('')}</div>
             </div>`;
           }).join('')}</div></div>
         ${S.extra.length ? `<div class="section rise" style="--d:4"><span class="eyebrow">Você mandou esta semana</span>
@@ -661,6 +661,8 @@
   go('splash', {}, 'fade');
   if (window.Capacitor) document.documentElement.classList.add('native');
   else if ('serviceWorker' in navigator && location.protocol === 'https:') {
-    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (!reloaded && navigator.serviceWorker.controller) { reloaded = true; location.reload(); } });
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((r) => r.update()).catch(() => {}));
   }
 })();

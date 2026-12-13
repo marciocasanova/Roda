@@ -93,6 +93,9 @@ em{font-family:var(--serif);font-style:italic;font-weight:400}
 .tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--ink)}
 .dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex-shrink:0}
 .pillbtn{display:inline-flex;align-items:center;gap:5px;min-height:38px;padding:0 11px;white-space:nowrap;border-radius:999px;border:1px solid var(--line);font-size:13px;font-weight:600;background:var(--card);transition:all .3s var(--ease)}
+.reacts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:14px}
+.reacts .pillbtn{justify-content:center;padding:0 6px;min-width:0}
+@media (max-width:370px){.reacts .pillbtn .ic{display:none}.screen{padding-left:18px;padding-right:18px}.title{font-size:30px}.title-l{font-size:36px}.chips{margin:0 -18px;padding-left:18px;padding-right:18px}}
 .pillbtn[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
 
 .av{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;font-weight:600;color:var(--ink);flex-shrink:0;border:1px solid rgba(31,30,28,.12);letter-spacing:.02em}
@@ -107,7 +110,7 @@ em{font-family:var(--serif);font-style:italic;font-weight:400}
 .help{display:flex;align-items:center;gap:7px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:13px;font-weight:600}
 .help .ic{color:var(--accent)}
 
-.rodawrap{position:relative;width:100%;max-width:340px;margin:0 auto;aspect-ratio:1}
+.rodawrap{position:relative;width:100%;max-width:340px;margin:0 auto;aspect-ratio:1;container-type:inline-size}
 .roda{width:100%;height:100%;overflow:visible}
 .rl{stroke-dasharray:1;stroke-dashoffset:1;opacity:.5;animation:draw 1.4s var(--ease) forwards;animation-delay:calc(var(--k) * 30ms + 300ms)}
 .rl-new{stroke:var(--accent);stroke-width:2.2;opacity:1;animation:draw 1.6s var(--ease) forwards .2s}
@@ -118,8 +121,8 @@ em{font-family:var(--serif);font-style:italic;font-weight:400}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.6px)}}
 .is-hug .rlinks{transition:opacity .8s;opacity:0}
 .rcenter{position:absolute;inset:32%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;transition:opacity .4s}
-.rcenter b{font-family:var(--serif);font-size:44px;font-weight:400;line-height:1}
-.rcenter span{font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);margin-top:5px;line-height:1.35}
+.rcenter b{font-family:var(--serif);font-size:44px;font-size:12cqw;font-weight:400;line-height:1}
+.rcenter span{white-space:nowrap;font-size:10px;font-size:2.9cqw;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);margin-top:5px;line-height:1.35}
 
 .logo{color:var(--ink);display:block}
 .logo .lg-ring{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.4s var(--ease) forwards .2s}
