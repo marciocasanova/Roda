@@ -71,11 +71,13 @@ window.ART = (function () {
     const C = window.RODA_DATA.classmates;
     const cx = 170, cy = 170, R = 138, n = C.length;
     const pos = C.map((c, i) => { const a = (i / n) * Math.PI * 2 - Math.PI / 2; return { x: cx + R * Math.cos(a), y: cy + R * Math.sin(a) }; });
-    const links = opts.links.map(([a, b], k) => {
+    const me0 = window.RODA_DATA.me;
+    const shown = opts.mine ? opts.links.filter(([a, b]) => a === me0 || b === me0) : opts.links;
+    const links = shown.map(([a, b], k) => {
       const p = pos[a], q = pos[b], mx = (p.x + q.x) / 2, my = (p.y + q.y) / 2;
       const kx = cx + (mx - cx) * 0.3, ky = cy + (my - cy) * 0.3;
       const isNew = opts.newLink && opts.newLink[0] === a && opts.newLink[1] === b;
-      return `<path class="rl ${isNew ? 'rl-new' : ''}" style="--k:${k}" d="M${p.x.toFixed(1)} ${p.y.toFixed(1)}Q${kx.toFixed(1)} ${ky.toFixed(1)} ${q.x.toFixed(1)} ${q.y.toFixed(1)}" pathLength="1"/>`;
+      return `<path class="rl ${isNew ? 'rl-new' : opts.mine ? 'rl-mine' : ''}" style="--k:${k}" d="M${p.x.toFixed(1)} ${p.y.toFixed(1)}Q${kx.toFixed(1)} ${ky.toFixed(1)} ${q.x.toFixed(1)} ${q.y.toFixed(1)}" pathLength="1"/>`;
     }).join('');
     const nodes = C.map((c, i) => {
       const p = pos[i], me = i === window.RODA_DATA.me;
@@ -86,7 +88,7 @@ window.ART = (function () {
       </g></g>`;
     }).join('');
     return `<svg class="roda" viewBox="0 0 340 340" role="img" aria-label="A roda da turma: ${n} colegas ligados por ${opts.links.length} pontes">
-      <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#D8D0C2" stroke-width="1"/>
+      <circle class="${opts.mine ? 'ring-all' : ''}" cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${opts.mine ? INK : '#D8D0C2'}" stroke-width="${opts.mine ? 1.4 : 1}" ${opts.mine ? 'opacity=".55" pathLength="1"' : ''}/>
       <g class="rlinks" fill="none" stroke="${INK}" stroke-width="1" stroke-linecap="round">${links}</g>
       ${opts.disc === false ? '' : `<circle cx="${cx}" cy="${cy}" r="58" fill="#FBF9F5" stroke="#D8D0C2" stroke-width="1"/>`}
       ${nodes}

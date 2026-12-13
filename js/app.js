@@ -199,7 +199,7 @@
   };
 
   const introSlides = [
-    { e: 'A ideia', t: 'Sua turma é uma <em>roda</em>.', p: 'Os 24 colegas do 8º B estão aqui. Cada linha é uma ponte: um gesto bom de uma pessoa para outra.', art: () => `<div class="rodawrap" style="max-width:290px">${A.roda({ links: D.seedLinks.slice(0, 20), disc: false })}</div>` },
+    { e: 'A ideia', t: 'Sua turma é uma <em>roda</em>.', p: 'Os 24 colegas do 8º B estão aqui, juntos. Você vê as suas pontes. Ninguém vê quantas cada colega recebeu.', art: () => `<div class="rodawrap" style="max-width:290px">${A.roda({ links: D.seedLinks, mine: true, disc: false })}</div>` },
     { e: 'Todo dia', t: 'Quatro minutos. <em>Sem certo ou errado.</em>', p: 'Cenas da vida real, uma escolha e o que costuma acontecer depois. Treino de emoções, como se treina um esporte.', art: () => `<div class="scene-card" style="max-width:320px;margin:0 auto">${A.scene('grupo')}</div>` },
     { e: 'O combinado', t: 'Ninguém fica <em>de fora</em>.', p: 'Você manda pontes com mensagens gentis já prontas. Sem chat, sem ranking, sem comparação. A meta é da turma inteira.', art: () => `<div class="stack" style="justify-content:center">${[1, 4, 0, 10, 13].map((i, k) => `<span class="rise" style="--d:${k}">${A.avatar(C[i], 64, i === 0)}</span>`).join('')}</div>` }
   ];
@@ -233,9 +233,9 @@
         </div>
         <div class="rise" style="--d:1"><span class="eyebrow">8º B · semana 3 de 8</span><h1 class="title">Boa tarde, Luana.</h1></div>
         <div class="card rise" style="--d:2;margin-top:18px;padding:16px 10px 18px">
-          <div class="rodawrap">${A.roda({ links: links() })}
+          <div class="rodawrap">${A.roda({ links: links(), mine: true })}
             <div class="rcenter"><b data-count="${n}">0</b><span>pontes<br>nesta semana</span></div></div>
-          <p class="small center" style="margin-top:6px">Cada linha é um gesto bom entre dois colegas.</p>
+          <p class="small center" style="margin-top:6px">Todo mundo está na roda. Em vermelho, as suas pontes.</p>
         </div>
         <div class="card ink rise" style="--d:3;margin-top:12px">
           <div class="row between"><span class="eyebrow">Missão da turma</span><span class="small">até sexta</span></div>
@@ -377,12 +377,19 @@
   };
 
   function pickTarget() {
+    // prioridade silenciosa para quem recebeu menos (o aluno nunca vê esse critério)
     const deg = C.map(() => 0);
     links().forEach(([a, b]) => { deg[a]++; deg[b]++; });
     const sentTo = S.extra.map((x) => x.to);
     let best = null;
     C.forEach((c, i) => { if (i === D.me || sentTo.includes(i)) return; if (best === null || deg[i] < deg[best]) best = i; });
     return best == null ? 1 : best;
+  }
+  function msgList(list, sug) {
+    const first = list.includes(sug) ? sug : list[0];
+    const msgs = [first].concat(list.filter((m) => m !== first));
+    curParams.msg = first;
+    return `<div class="col" style="gap:8px">${msgs.map((m, i) => `<button class="msg reveal ${i === 0 ? 'sel' : ''}" style="animation-delay:${0.08 + i * 0.04}s" data-act="sel" data-m="${m}"><span class="tick">${I('check', 13, 2.4)}</span>${m}</button>`).join('')}</div>`;
   }
 
   Screens.ponte = {
@@ -393,20 +400,40 @@
         return `${head}<div class="col" style="align-items:center;text-align:center;gap:0;margin-top:40px">
             <div class="rise" style="--d:0">${A.avatar(c, 96)}</div>
             <h1 class="title rise" style="--d:1;margin-top:22px">Sua ponte de hoje já foi para ${nm(c)}.</h1>
-            <p class="lead rise" style="--d:2;margin-top:12px">Amanhã o sorteio escolhe outra pessoa. Ao longo das semanas, todo mundo recebe.</p>
+            <p class="lead rise" style="--d:2;margin-top:12px">Amanhã tem outra. Ao longo do mês, o sorteio garante que todo mundo da turma receba.</p>
             <button class="btn ghost rise" style="--d:3;margin-top:26px" data-act="again">Mandar mais uma (só na demonstração)</button>
           </div>`;
       }
-      return `${head}<div data-stage>
-          <h1 class="title rise" style="--d:0">Para quem vai sua ponte hoje?</h1>
-          <p class="lead rise" style="--d:1;margin:10px 0 22px">O sorteio dá preferência a quem recebeu menos pontes. Assim ninguém fica de fora.</p>
-          <div class="slot rise" style="--d:2"><div class="slot-track" data-track><div class="slot-item"><span class="av" style="width:52px;height:52px;background:var(--surface);border-style:dashed">?</span><span class="muted">Sorteio da turma</span></div></div></div>
+      if (p.mode === 'sorteio') {
+        return `${head}<div data-stage>
+          <h1 class="title rise" style="--d:0">Sorteio da turma</h1>
+          <p class="lead rise" style="--d:1;margin:10px 0 22px">O sorteio escolhe alguém do 8º B. As mensagens valem para qualquer colega, mesmo quem você conhece pouco.</p>
+          <div class="slot rise" style="--d:2"><div class="slot-track" data-track><div class="slot-item"><span class="av" style="width:52px;height:52px;background:var(--surface);border-style:dashed">?</span><span class="muted">Quem será?</span></div></div></div>
           <button class="btn rise" style="--d:3;margin-top:14px" data-act="spin">${I('shuffle', 18)} Sortear</button>
           <div data-msgs></div>
         </div>`;
+      }
+      if (p.mode === 'agradecer') {
+        return `${head}<div data-stage>
+          <h1 class="title rise" style="--d:0">Agradecer alguém</h1>
+          <p class="lead rise" style="--d:1;margin:10px 0 20px">Para quando aconteceu de verdade: uma ajuda, uma ideia, um convite. Escolha quem.</p>
+          <div class="pick-grid rise" style="--d:2">${C.filter((c) => c.id !== D.me).map((c) => `<button class="pick" data-act="pick" data-id="${c.id}">${A.avatar(c, 48)}<span>${nm(c).split(' ')[0]}</span></button>`).join('')}</div>
+          <div data-msgs></div>
+        </div>`;
+      }
+      const sug = p.suggest && D.bridgeThanks.includes(p.suggest) ? p.suggest : null;
+      return `${head}
+        <h1 class="title rise" style="--d:0">Mandar uma ponte</h1>
+        <p class="lead rise" style="--d:1;margin:10px 0 22px">Uma por dia. Mensagens prontas e gentis, sem chat e sem texto livre.</p>
+        <div class="col" style="gap:10px">
+          <button class="card tap row rise" style="--d:2;align-items:flex-start" data-act="mode" data-m="sorteio"><span class="av" style="width:44px;height:44px;background:var(--accent-soft)">${I('shuffle', 20)}</span><span class="grow"><span class="h3">Sorteio da turma</span><br><span class="small">O app escolhe um colega. As mensagens servem para qualquer pessoa: “Bom ter você na turma”, “Boa semana pra você”.</span></span><span class="chev">${I('arrow', 16)}</span></button>
+          <button class="card tap row rise" style="--d:3;align-items:flex-start" data-act="mode" data-m="agradecer"><span class="av" style="width:44px;height:44px;background:#C9D8C2">${I('hug', 20)}</span><span class="grow"><span class="h3">Agradecer alguém</span><br><span class="small">Você escolhe quem e o motivo${sug ? `. Sugestão da lição: “${sug}”` : ': uma ajuda, uma ideia, um convite'}.</span></span><span class="chev">${I('arrow', 16)}</span></button>
+        </div>
+        <p class="small rise" style="--d:4;margin-top:18px">Ninguém vê quantas pontes cada colega recebeu. Quem recebe pouco entra com prioridade no sorteio, sem que ninguém saiba.</p>`;
     },
     act: {
       again: () => { buzz(); S.bridgeToday = null; save(); go('ponte', { again: true, suggest: curParams.suggest }, 'fade'); },
+      mode: (t) => { buzz(); nav('ponte', { mode: t.dataset.m, again: true, suggest: curParams.suggest }, 'fwd'); },
       spin: (t) => {
         buzz(12); t.disabled = true; t.textContent = 'Sorteando…';
         const target = pickTarget();
@@ -420,22 +447,31 @@
         later(() => {
           clearInterval(tk); buzz(20);
           curParams.target = target; t.style.display = 'none';
-          const sug = curParams.suggest || D.bridgeMessages[0];
-          const msgs = [sug].concat(D.bridgeMessages.filter((m) => m !== sug));
-          curParams.msg = sug;
           cur.querySelector('[data-msgs]').innerHTML = `
             <h2 class="h2 reveal" style="margin:26px 0 12px">O que você quer dizer para ${nm(C[target])}?</h2>
-            <div class="col" style="gap:8px">${msgs.map((m, i) => `<button class="msg reveal ${i === 0 ? 'sel' : ''}" style="animation-delay:${0.08 + i * 0.04}s" data-act="sel" data-m="${m}"><span class="tick">${I('check', 13, 2.4)}</span>${m}</button>`).join('')}</div>
-            <p class="small reveal" style="margin-top:12px;animation-delay:.4s">Sem texto livre: só mensagens gentis já prontas. ${nm(C[target])} pode responder com reações.</p>
+            ${msgList(D.bridgeNeutral, curParams.suggest)}
+            <p class="small reveal" style="margin-top:12px;animation-delay:.4s">${nm(C[target])} recebe sem ranking nem contagem. Pode responder só com reações.</p>
             <button class="btn accent reveal" style="margin-top:16px;animation-delay:.45s" data-act="send">${I('send', 18)} Enviar ponte</button>`;
           setTimeout(() => scrollTo(cur.querySelector('[data-msgs]'), 120), 250);
         }, 2750);
+      },
+      pick: (t) => {
+        buzz(); const id = +t.dataset.id; curParams.target = id;
+        cur.querySelectorAll('.pick').forEach((b) => b.classList.toggle('on', b === t));
+        const box = cur.querySelector('[data-msgs]');
+        const fresh = !box.innerHTML;
+        box.innerHTML = `
+          <h2 class="h2 ${fresh ? 'reveal' : ''}" style="margin:26px 0 12px">O que aconteceu com ${nm(C[id])}?</h2>
+          ${msgList(D.bridgeThanks, curParams.suggest)}
+          <button class="btn accent ${fresh ? 'reveal' : ''}" style="margin-top:16px;animation-delay:.45s" data-act="send">${I('send', 18)} Enviar ponte</button>`;
+        if (fresh) setTimeout(() => scrollTo(box, 120), 200);
       },
       sel: (t) => { buzz(); cur.querySelectorAll('.msg').forEach((b) => b.classList.toggle('sel', b === t)); curParams.msg = t.dataset.m; },
       send: (t) => {
         buzz(15); t.disabled = true;
         const target = curParams.target, msg = curParams.msg;
         const f = document.createElement('div'); f.className = 'flyer'; app.appendChild(f); setTimeout(() => f.remove(), 1100);
+        S.extra = S.extra.filter((x) => x.to !== target);
         S.extra.push({ to: target, msg }); S.bridgeToday = target; save();
         setTimeout(() => {
           const st = cur.querySelector('[data-stage]'), n = count();
@@ -443,7 +479,7 @@
           st.innerHTML = `<div class="col" style="gap:0">
               <span class="eyebrow center rise" style="--d:0">Ponte feita</span>
               <h1 class="title center rise" style="--d:1">A roda ficou mais forte.</h1>
-              <div class="rodawrap rise" style="--d:2;max-width:300px;margin-top:14px">${A.roda({ links: links(), newLink: [D.me, target] })}
+              <div class="rodawrap rise" style="--d:2;max-width:300px;margin-top:14px">${A.roda({ links: links(), newLink: [D.me, target], mine: true })}
                 <div class="rcenter"><b>${n}</b><span>pontes</span></div></div>
               <div class="card rise row" style="--d:3;margin-top:16px">${A.avatar(C[target], 44)}<span class="grow"><span style="font-family:var(--serif);font-size:18px">“${msg}”</span><br><span class="small">${nm(C[target])} recebe hoje às 17h.</span></span></div>
               <p class="small center rise" style="--d:4;margin-top:12px">+1 na missão da turma · faltam ${Math.max(0, D.missionGoal - n)}</p>
@@ -461,7 +497,7 @@
       const reacts = [['hug', 'Abraço'], ['hi5', 'Toca aqui'], ['star', 'Brilhou']];
       return `<div class="rise" style="--d:0"><span class="eyebrow">Gestos da turma</span><h1 class="title">Pontes</h1></div>
         <button class="card ${S.bridgeToday == null ? 'ink' : 'soft'} tap row rise" style="--d:1;margin-top:18px" data-go="ponte">
-          <span class="grow"><span class="h3">${S.bridgeToday == null ? 'Sortear minha ponte do dia' : 'Ponte de hoje enviada'}</span><br><span class="small">${S.bridgeToday == null ? 'Leva 30 segundos.' : 'Amanhã tem outra.'}</span></span><span class="chev">${I(S.bridgeToday == null ? 'arrow' : 'check', 16)}</span></button>
+          <span class="grow"><span class="h3">${S.bridgeToday == null ? 'Fazer minha ponte do dia' : 'Ponte de hoje enviada'}</span><br><span class="small">${S.bridgeToday == null ? 'Sorteio da turma ou um agradecimento. Leva 30 segundos.' : 'Amanhã tem outra.'}</span></span><span class="chev">${I(S.bridgeToday == null ? 'arrow' : 'check', 16)}</span></button>
         <div class="section rise" style="--d:2"><span class="eyebrow">Você recebeu</span>
           <div class="col" style="gap:10px">${D.received.map((r, i) => {
             const c = C[r.from], cho = S.reactions[i];
@@ -472,7 +508,7 @@
           }).join('')}</div></div>
         ${S.extra.length ? `<div class="section rise" style="--d:4"><span class="eyebrow">Você mandou esta semana</span>
           <div class="card">${S.extra.map((x) => `<div class="listrow">${A.avatar(C[x.to], 36)}<span class="grow"><span class="h3">${nm(C[x.to])}</span><br><span class="small">“${x.msg}”</span></span></div>`).join('')}</div></div>` : ''}
-        <p class="small center rise" style="--d:5;margin-top:24px">No Roda não existe chat nem texto livre. Só mensagens gentis prontas e reações.</p>`;
+        <p class="small center rise" style="--d:5;margin-top:24px">Só você vê as pontes que recebeu. Ninguém vê quantas cada colega recebeu.<br>No Roda não existe chat nem texto livre: só mensagens gentis prontas e reações.</p>`;
     },
     act: {
       react: (t) => {
@@ -561,7 +597,11 @@
     return {
       part: weeks[7], cob: k === '8º B' ? 92 : Math.round(80 + r(11) * 18), miss: k === '8º B' ? 2 : 1 + Math.floor(r(12) * 3), weeks,
       alert: k === '8º B' ? ['Kauã Santos', 'Ryan Oliveira'] : r(13) > 0.5 ? ['Aluno(a) A', 'Aluno(a) B'] : ['Aluno(a) A'],
-      conv: k === '8º B' ? (S.helpAsked ? 1 : 0) : (r(14) > 0.7 ? 1 : 0)
+      conv: k === '8º B' ? (S.helpAsked ? 1 : 0) : (r(14) > 0.7 ? 1 : 0),
+      trailsDone: k === '8º B' ? [22, 21, 23, 19, 17] : [0, 1, 2, 3, 4].map((i) => 15 + Math.floor(r(20 + i) * 9)),
+      clima: k === '8º B' ? [[3.4, 3.8], [2.9, 3.3]] : [[3.1 + r(30) * .6, 3.3 + r(31) * .6], [2.7 + r(32) * .5, 2.9 + r(33) * .6]],
+      climaN: k === '8º B' ? 21 : 16 + Math.floor(r(34) * 7),
+      rub: k === '8º B' ? [[4, 9, 8, 3], [2, 7, 10, 5]] : [[3 + Math.floor(r(40) * 3), 8, 9, 4], [2, 6 + Math.floor(r(41) * 3), 10, 5]]
     };
   }
   Screens.orientador = {
@@ -583,9 +623,11 @@
       },
       names: (t) => { buzz(); const n = cur.querySelector('[data-names]'); n.classList.toggle('on'); t.textContent = n.classList.contains('on') ? 'Esconder nomes' : 'Ver nomes'; },
       conv: (t) => { buzz(); const n = cur.querySelector('[data-conv]'); n.classList.toggle('on'); t.textContent = n.classList.contains('on') ? 'Esconder' : 'Ver quem pediu'; },
-      export: () => { buzz(); toast('Na versão real, aqui sai o PDF do bimestre com atividades, missões e competências da BNCC.', 4200); }
+      export: () => { buzz(); toast('Na versão real, aqui sai o PDF do bimestre: participação, clima e observação, por competência da BNCC.', 4200); }
     }
   };
+  const fmt1 = (x) => x.toFixed(1).replace('.', ',');
+  const pct34 = (a) => Math.round(((a[2] + a[3]) / (a[0] + a[1] + a[2] + a[3])) * 100);
   function orientBody(k, d) {
     const max = Math.max.apply(null, d.weeks);
     return `<div class="grid2" style="margin-top:16px">
@@ -611,8 +653,30 @@
           <p class="small" style="margin-top:12px">Sugestão: uma atividade em duplas sorteadas nesta semana.</p>
         </div>
       </div>
-      <div class="section rise" style="--d:9"><span class="eyebrow">Competências do bimestre</span>
-        <div class="card">${D.trails.map((t, i) => `<div class="listrow"><span class="dot" style="background:${t.color};width:10px;height:10px"></span><span class="grow"><span class="h3">${t.casel}</span><br><span class="small">${t.bncc}</span></span><span style="font-family:var(--serif);font-size:20px">${[92, 88, 95, 81, 74][i]}%</span></div>`).join('')}</div>
+      <div class="section rise" style="--d:9"><span class="eyebrow">Competências do bimestre · como medimos</span>
+        <div class="card ink method">
+          <p style="font-family:var(--serif);font-size:21px;line-height:1.3">Lição concluída não é competência desenvolvida.</p>
+          <p class="small" style="margin-top:8px">Por isso o Roda mostra três camadas separadas e nunca transforma participação em nota.</p>
+        </div>
+        <div class="card layer">
+          <div class="lhead"><span class="lnum">1</span><span class="grow"><span class="h3">Participação</span><br><span class="small">O que o app registra · prova que a turma praticou</span></span></div>
+          ${D.trails.map((t, i) => `<div class="listrow"><span class="dot" style="background:${t.color};width:10px;height:10px"></span><span class="grow"><span class="h3">${t.casel}</span><br><span class="small">${t.bncc}</span></span><span class="frac"><b>${d.trailsDone[i]}</b> de ${C.length}<br><small>fizeram as lições</small></span></div>`).join('')}
+        </div>
+        <div class="card layer">
+          <div class="lhead"><span class="lnum">2</span><span class="grow"><span class="h3">Clima percebido</span><br><span class="small">Pulso mensal anônimo · como a turma se sente</span></span></div>
+          ${[['Sinto que pertenço à minha turma', d.clima[0]], ['Quando alguém fica de fora, alguém da turma faz algo', d.clima[1]]].map(([q, v]) => `<div class="pulse"><p class="body">“${q}”</p>
+            <div class="scale" role="img" aria-label="Média ${fmt1(v[0])} no início do bimestre e ${fmt1(v[1])} agora, escala de 1 a 5"><i class="was" style="left:${((v[0] - 1) / 4 * 100).toFixed(1)}%"></i><i class="now" style="left:${((v[1] - 1) / 4 * 100).toFixed(1)}%"></i></div>
+            <div class="row between small"><span>1 · discordo</span><span><span class="muted">${fmt1(v[0])}</span> → <b style="color:var(--ink)">${fmt1(v[1])}</b></span><span>5 · concordo</span></div></div>`).join('')}
+          <p class="small note">${d.climaN} de ${C.length} responderam. Só a média da turma aparece, e só com 10 respostas ou mais.</p>
+        </div>
+        <div class="card layer">
+          <div class="lhead"><span class="lnum">3</span><span class="grow"><span class="h3">Observação do professor-tutor</span><br><span class="small">Rubrica bimestral · o que mudou no comportamento</span></span></div>
+          <p class="body" style="margin-top:4px">Consciência social: <b>${pct34(d.rub[1])}%</b> da turma nos níveis 3 ou 4 <span class="muted">(era ${pct34(d.rub[0])}%)</span></p>
+          ${[['Início', d.rub[0]], ['Agora', d.rub[1]]].map(([lb, a]) => `<div class="stack"><span class="small">${lb}</span><div class="sbar">${a.map((v, j) => `<i class="l${j + 1}" style="flex:${v}"></i>`).join('')}</div></div>`).join('')}
+          <div class="legend small">${['Ainda não observado', 'Com apoio', 'Com frequência', 'Por iniciativa própria'].map((t, j) => `<span><i class="l${j + 1}"></i>${j + 1} · ${t}</span>`).join('')}</div>
+          <p class="small note">4 níveis descritos por comportamentos observáveis (ex.: “inclui colegas que estão sozinhos sem precisar ser lembrado”). Inspirada nas rubricas do CASEL. Cerca de 15 minutos por bimestre.</p>
+        </div>
+        <p class="small" style="margin-top:10px;padding:0 4px">Participação mostra se a turma praticou. Clima mostra como ela se sente. Só a observação se aproxima de competência, e mesmo assim é indicador, não prova.</p>
       </div>
       <div class="section rise" style="--d:10"><span class="eyebrow">Registro e evidência</span>
         <div class="card">

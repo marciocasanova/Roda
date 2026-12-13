@@ -132,15 +132,23 @@ window.RODA_DATA = (function () {
     }
   ];
 
-  const bridgeMessages = [
-    'Valeu por me ajudar hoje',
-    'Sua ideia no trabalho foi muito boa',
-    'Curti conversar com você',
-    'Bora fazer dupla na próxima?',
-    'Você mandou bem na apresentação',
-    'Obrigado por me incluir',
+  // Sorteio: mensagens que valem para qualquer colega, mesmo quem você conhece pouco
+  const bridgeNeutral = [
+    'Bom ter você na turma',
+    'Boa semana pra você',
+    'Bora fazer dupla numa próxima atividade?',
+    'Boa sorte nas provas',
     'Tamo junto'
   ];
+  // Agradecer: você escolhe quem e o motivo (só faz sentido quando aconteceu de verdade)
+  const bridgeThanks = [
+    'Valeu por me ajudar hoje',
+    'Obrigado por me incluir',
+    'Sua ideia no trabalho foi muito boa',
+    'Você mandou bem na apresentação',
+    'Curti conversar com você'
+  ];
+  const bridgeMessages = bridgeNeutral.concat(bridgeThanks);
 
   const received = [
     { from: 1, msg: 'Obrigado por me incluir', when: 'ontem' },
@@ -148,5 +156,5 @@ window.RODA_DATA = (function () {
     { from: 12, msg: 'Bora fazer dupla na próxima?', when: 'terça' }
   ];
 
-  return { classmates, seedLinks, trails, lessons, bridgeMessages, received, me: 0, missionGoal: 48 };
+  return { classmates, seedLinks, trails, lessons, bridgeMessages, bridgeNeutral, bridgeThanks, received, me: 0, missionGoal: 48 };
 })();
