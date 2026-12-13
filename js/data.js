@@ -9,7 +9,7 @@ window.RODA_DATA = (function () {
 
   // [nome, pele, cabelo-cor, estilo-cabelo, camiseta]
   const raw = [
-    ['Yasmin', 5, 0, 'cacho', 0],
+    ['Luana', 5, 0, 'cacho', 0],
     ['Kauã', 6, 0, 'curto', 2],
     ['Ana Luíza', 1, 3, 'longo', 3],
     ['Enzo', 2, 1, 'topete', 1],

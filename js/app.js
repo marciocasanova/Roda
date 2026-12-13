@@ -141,7 +141,7 @@
       const opt = (k, ic, t, s) => `<button class="card tap row" style="padding:14px 16px;${S.role === k ? 'border-color:#1F1E1C' : ''}" data-sheet="${k}"><span class="chev">${I(ic, 18)}</span><span class="grow"><span class="h3">${t}</span><br><span class="small">${s}</span></span>${S.role === k ? I('check', 18) : ''}</button>`;
       sheet(`<span class="eyebrow">Demonstração</span><h2 class="h2" style="margin:6px 0 16px">Ver o Roda como…</h2>
         <div class="col" style="gap:8px">
-          ${opt('aluno', 'person', 'Aluno(a)', 'Yasmin, 8º B')}
+          ${opt('aluno', 'person', 'Aluno(a)', 'Luana, 8º B')}
           ${opt('orientador', 'eye', 'Orientação da escola', 'Painel da turma')}
           ${opt('pais', 'hug', 'Responsável', 'Relatório mensal')}
         </div>
@@ -188,7 +188,7 @@
         <h1 class="title-l rise" style="--d:2;margin-top:8px">Como você quer conhecer o <em>Roda</em>?</h1>
         <p class="lead rise" style="--d:3;margin:14px 0 24px">Um app que conecta a turma fora da aula com pequenos gestos do bem. Cada pessoa vê uma parte.</p>
         <div class="col" style="gap:10px">
-          ${card('aluno', 4, A.avatar(ME, 44, true), 'Sou aluno(a)', 'Yasmin, 8º B · a experiência principal')}
+          ${card('aluno', 4, A.avatar(ME, 44, true), 'Sou aluno(a)', 'Luana, 8º B · a experiência principal')}
           ${card('orientador', 5, `<span class="av" style="width:44px;height:44px;background:#C9D8C2">${I('eye', 20)}</span>`, 'Sou da escola', 'Painel da orientação')}
           ${card('pais', 6, `<span class="av" style="width:44px;height:44px;background:#E5CAD3">${I('hug', 20)}</span>`, 'Sou responsável', 'Relatório da família')}
         </div>
@@ -231,7 +231,7 @@
           <div class="brand">${A.logo(26, 'still')} roda</div>
           <button class="help tap" data-go="ajuda">${I('ajuda', 16, 1.8)} Preciso de ajuda</button>
         </div>
-        <div class="rise" style="--d:1"><span class="eyebrow">8º B · semana 3 de 8</span><h1 class="title">Boa tarde, Yasmin.</h1></div>
+        <div class="rise" style="--d:1"><span class="eyebrow">8º B · semana 3 de 8</span><h1 class="title">Boa tarde, Luana.</h1></div>
         <div class="card rise" style="--d:2;margin-top:18px;padding:16px 10px 18px">
           <div class="rodawrap">${A.roda({ links: links() })}
             <div class="rcenter"><b data-count="${n}">0</b><span>pontes da turma<br>nesta semana</span></div></div>
@@ -507,7 +507,7 @@
         buzz();
         if (S.helpAsked) { toast('Seu pedido já chegou. A orientadora vai te procurar.'); return; }
         sheet(`<span class="eyebrow">Pedido de conversa</span><h2 class="h2" style="margin:6px 0 10px">Avisar a orientadora?</h2>
-          <p class="body muted" style="margin-bottom:18px">A orientadora Patrícia recebe só um aviso: “a Yasmin quer conversar”. Ela não vê nada do que você fez no app.</p>
+          <p class="body muted" style="margin-bottom:18px">A orientadora Patrícia recebe só um aviso: “a Luana quer conversar”. Ela não vê nada do que você fez no app.</p>
           <div class="col" style="gap:8px"><button class="btn accent" data-sheet="yes">Sim, quero conversar</button><button class="btn ghost" data-sheet="no">Agora não</button></div>`,
         (k) => {
           if (k !== 'yes') return;
@@ -597,7 +597,7 @@
       ${d.conv ? `<div class="card accent rise" style="--d:7;margin-top:10px">
         <div class="row between"><span class="h3">Pedido de conversa</span><span class="small">hoje</span></div>
         <p class="small" style="margin:6px 0 12px">Um(a) aluno(a) do ${k} tocou em “quero conversar com um adulto”. O motivo não aparece aqui: só que a pessoa quer falar.</p>
-        <div class="names" data-conv><p class="h3" style="padding:0 0 12px">${k === '8º B' && S.helpAsked ? 'Yasmin Souza · 8º B' : 'Aluno(a) C · ' + k}</p></div>
+        <div class="names" data-conv><p class="h3" style="padding:0 0 12px">${k === '8º B' && S.helpAsked ? 'Luana Souza · 8º B' : 'Aluno(a) C · ' + k}</p></div>
         <button class="btn small" data-act="conv">Ver quem pediu</button></div>` : ''}
       <div class="section rise" style="--d:7"><span class="eyebrow">Participação semanal · % da turma</span>
         <div class="card"><div class="bars" role="img" aria-label="Participação nas últimas 8 semanas: ${d.weeks.join(', ')} por cento">${d.weeks.map((v, i) => `<div class="b ${i === 7 ? 'now' : ''}" style="--i:${i}"><span>${v}</span><i style="height:${Math.round((v / max) * 80)}%"></i><span>S${i + 1}</span></div>`).join('')}</div></div>
@@ -631,7 +631,7 @@
     html: () => {
       const on = [1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 0, 1, 1, 1];
       return `<div class="topbar rise" style="--d:0"><div class="brand">${A.logo(26, 'still')} roda</div>${menuBtn}</div>
-        <div class="rise" style="--d:1"><span class="eyebrow">Relatório de novembro · 8º B</span><h1 class="title">O mês da Yasmin na turma</h1></div>
+        <div class="rise" style="--d:1"><span class="eyebrow">Relatório de novembro · 8º B</span><h1 class="title">O mês da Luana na turma</h1></div>
         <div class="card rise" style="--d:2;margin-top:18px">
           <div class="row between"><span class="h3">Participação</span><span style="font-family:var(--serif);font-size:20px">17 de 20 dias</span></div>
           <div class="cal" style="margin-top:14px">${on.map((v, i) => `<i class="${v ? 'on' : ''}" style="--i:${i}"></i>`).join('')}</div>
@@ -651,7 +651,7 @@
         </div>
         <div class="card soft rise" style="--d:7;margin-top:12px">
           <div class="row" style="gap:8px">${I('shield', 18)}<span class="h3">Privacidade é regra</span></div>
-          <p class="small" style="margin-top:6px">Você não vê as escolhas da Yasmin nas lições nem o conteúdo das pontes. É de propósito: adolescente só treina de verdade onde se sente seguro. Sem anúncios e sem venda de dados, conforme a LGPD.</p>
+          <p class="small" style="margin-top:6px">Você não vê as escolhas da Luana nas lições nem o conteúdo das pontes. É de propósito: adolescente só treina de verdade onde se sente seguro. Sem anúncios e sem venda de dados, conforme a LGPD.</p>
         </div>`;
     },
     mount: (el) => { el.querySelectorAll('[data-count]').forEach((n) => countUp(n, +n.dataset.count, 1200, 400)); }

@@ -1,4 +1,4 @@
-const V = 'roda-v2';
+const V = 'roda-v3';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'css/app.css', 'js/data.js', 'js/art.js', 'js/app.js',
   'fonts/Newsreader.woff2', 'fonts/Newsreader-italic.woff2', 'fonts/Inter.woff2',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
