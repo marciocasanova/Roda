@@ -65,70 +65,70 @@ window.RODA_DATA = (function () {
       setup: 'No intervalo, seu grupo combina o trabalho de Ciências. O Kauã chega perto, fica em pé do lado da mesa… e ninguém abre espaço.',
       ask: 'O que você faz?',
       options: [
-        { t: 'Chamo: “Senta aqui, tá faltando gente no grupo.”', r: 'O Kauã senta. Fica um silêncio meio estranho no começo, mas logo ele dá uma ideia boa pro experimento. Abrir espaço custou uns 5 segundos de coragem.' },
-        { t: 'Espero alguém do grupo tomar a iniciativa.', r: 'Todo mundo espera todo mundo. Depois de um tempo, o Kauã vai embora. Ninguém fez nada de mal, mas ele aprendeu que ali não tem lugar pra ele.' },
-        { t: 'Depois da aula, pergunto se ele quer entrar.', r: 'Funciona, e é mais fácil quando dá vergonha na frente dos outros. Só que, na hora, ele ficou ali de pé sem saber se era bem-vindo.' },
-        { t: 'Finjo que não vi. Não é comigo.', r: 'É uma reação comum: ninguém quer ser o “diferentão” do grupo. Mas, pra quem está de fora, o silêncio de todo mundo pesa mais do que parece.' }
+        { t: 'Chamo: “Senta aqui, tá faltando gente no grupo.”', r: 'O Kauã senta. Fica um silêncio meio estranho no começo, mas logo ele dá uma ideia boa pro experimento. Abrir espaço custou uns 5 segundos de coragem.', p: { m: 'sorteio', t: 'Senta com a gente no intervalo?', why: 'Você escolheu abrir espaço. Agora faça isso de verdade, com alguém da turma.' } },
+        { t: 'Espero alguém do grupo tomar a iniciativa.', r: 'Todo mundo espera todo mundo. Depois de um tempo, o Kauã vai embora. Ninguém fez nada de mal, mas ele aprendeu que ali não tem lugar pra ele.', p: { m: 'sorteio', t: 'Bora fazer dupla numa próxima atividade?', why: 'Esperar alguém agir é o efeito espectador. Um convite pequeno já quebra o ciclo.' } },
+        { t: 'Depois da aula, pergunto se ele quer entrar.', r: 'Funciona, e é mais fácil quando dá vergonha na frente dos outros. Só que, na hora, ele ficou ali de pé sem saber se era bem-vindo.', p: { m: 'sorteio', t: 'Bora fazer dupla numa próxima atividade?', why: 'Você prefere um convite mais reservado. Uma ponte é exatamente isso.' } },
+        { t: 'Finjo que não vi. Não é comigo.', r: 'É uma reação comum: ninguém quer ser o “diferentão” do grupo. Mas, pra quem está de fora, o silêncio de todo mundo pesa mais do que parece.', p: { m: 'agradecer', t: 'Obrigado por me incluir', why: 'Lembra de alguém que já abriu espaço pra você? Comece agradecendo.' } }
       ],
       skill: 'Efeito espectador',
       takeaway: 'Quanto mais gente vê uma situação, mais cada um espera o outro agir. Quebrar isso é simples: seja a primeira pessoa.',
-      bridge: 'Obrigado por me incluir'
+      pontes: { sorteio: ['Senta com a gente no intervalo?', 'Bora fazer dupla numa próxima atividade?', 'Bom ter você na turma'], agradecer: ['Obrigado por me incluir', 'Valeu por abrir espaço pra mim', 'Sua ideia no grupo foi muito boa'] }
     },
     {
       id: 'l-eu-1', trail: 'eu', title: 'O nó no estômago antes de apresentar', min: 3, scene: 'apresentacao',
       setup: 'Seu grupo é o próximo a apresentar. Mão gelada, coração acelerado, aquele nó no estômago. A professora chama: “Vocês são os próximos”.',
       ask: 'O que passa pela sua cabeça?',
       options: [
-        { t: '“Isso é nervoso. É normal. Vai passar.”', r: 'Dar nome ao que você sente não faz o nervoso sumir, mas diminui o volume dele. Seu corpo continua acelerado, só que agora você sabe o que é.' },
-        { t: 'Penso em dizer que estou passando mal.', r: 'Dá alívio na hora. Mas a apresentação continua lá na semana que vem, e o nervoso costuma voltar maior.' },
-        { t: 'Falo tudo bem rápido pra acabar logo.', r: 'Acaba rápido mesmo, mas ninguém entende direito. O nervoso decidiu por você.' },
-        { t: 'Olho pra um amigo que me faz um joinha.', r: 'Ajuda muito! Saber que tem alguém do seu lado acalma o corpo. Apoio é uma habilidade de turma, não só de uma pessoa.' }
+        { t: '“Isso é nervoso. É normal. Vai passar.”', r: 'Dar nome ao que você sente não faz o nervoso sumir, mas diminui o volume dele. Seu corpo continua acelerado, só que agora você sabe o que é.', p: { m: 'sorteio', t: 'Nervoso todo mundo fica. Você vai bem', why: 'Você sabe dar nome ao nervoso. Ajude alguém a lembrar que é normal.' } },
+        { t: 'Penso em dizer que estou passando mal.', r: 'Dá alívio na hora. Mas a apresentação continua lá na semana que vem, e o nervoso costuma voltar maior.', p: { m: 'sorteio', t: 'Tamo junto', why: 'Dá vontade de fugir quando a gente se sente sozinho. Lembrar alguém de que não está só ajuda os dois.' } },
+        { t: 'Falo tudo bem rápido pra acabar logo.', r: 'Acaba rápido mesmo, mas ninguém entende direito. O nervoso decidiu por você.', p: { m: 'sorteio', t: 'Boa sorte nas apresentações', why: 'Desejar calma pra alguém também te lembra de respirar.' } },
+        { t: 'Olho pra um amigo que me faz um joinha.', r: 'Ajuda muito! Saber que tem alguém do seu lado acalma o corpo. Apoio é uma habilidade de turma, não só de uma pessoa.', p: { m: 'agradecer', t: 'Valeu pelo joinha na apresentação', why: 'Um joinha fez diferença. Diga isso pra quem já fez isso por você.' } }
       ],
       skill: 'Nomear pra domar',
       takeaway: 'Quando você coloca uma emoção em palavras (“isso é nervoso”), seu cérebro sai do modo alarme. Funciona com raiva, medo e vergonha também.',
-      bridge: 'Você mandou bem na apresentação'
+      pontes: { sorteio: ['Nervoso todo mundo fica. Você vai bem', 'Boa sorte nas apresentações', 'Tamo junto'], agradecer: ['Valeu pelo joinha na apresentação', 'Você mandou bem na apresentação', 'Valeu por me acalmar'] }
     },
     {
       id: 'l-controle-1', trail: 'controle', title: 'A mensagem que dá vontade de responder na hora', min: 4, scene: 'celular',
       setup: 'No grupo da sala, alguém manda uma figurinha zoando o seu corte de cabelo. Dez pessoas reagem rindo. Seu dedo já está no teclado.',
       ask: 'E agora?',
       options: [
-        { t: 'Respondo na hora, com uma zoeira pior.', r: 'Vira uma guerra de figurinhas. Amanhã ninguém lembra quem começou, só lembra de você brigando.' },
-        { t: 'Saio do grupo sem falar nada.', r: 'Te protege na hora, e às vezes é a melhor escolha. Só que o assunto pode continuar rolando sem você.' },
-        { t: 'Bloqueio a tela, respiro e decido depois.', r: 'Em uns 90 segundos a onda de raiva baixa. Aí dá pra escolher: ignorar, responder com calma ou conversar no privado.' },
-        { t: 'Mando um print pra um adulto da escola.', r: 'Se é a primeira vez e foi leve, talvez dê pra resolver entre vocês. Se é repetido ou humilhante, contar pra um adulto não é dedurar: é se proteger.' }
+        { t: 'Respondo na hora, com uma zoeira pior.', r: 'Vira uma guerra de figurinhas. Amanhã ninguém lembra quem começou, só lembra de você brigando.', p: { m: 'sorteio', t: 'Boa semana pra você', why: 'Depois de uma treta, uma mensagem gentil muda o clima do grupo.' } },
+        { t: 'Saio do grupo sem falar nada.', r: 'Te protege na hora, e às vezes é a melhor escolha. Só que o assunto pode continuar rolando sem você.', p: { m: 'agradecer', t: 'Obrigado por me ouvir', why: 'Quando a gente se afasta, ter com quem conversar faz falta. Agradeça quem te escuta.' } },
+        { t: 'Bloqueio a tela, respiro e decido depois.', r: 'Em uns 90 segundos a onda de raiva baixa. Aí dá pra escolher: ignorar, responder com calma ou conversar no privado.', p: { m: 'sorteio', t: 'Tamo junto', why: 'Você escolheu pausar. Use essa calma para deixar a turma melhor.' } },
+        { t: 'Mando um print pra um adulto da escola.', r: 'Se é a primeira vez e foi leve, talvez dê pra resolver entre vocês. Se é repetido ou humilhante, contar pra um adulto não é dedurar: é se proteger.', p: { m: 'agradecer', t: 'Valeu por me defender no grupo', why: 'Pedir ajuda é força. Agradeça quem fica do seu lado.' } }
       ],
       skill: 'Pausa de 90 segundos',
       takeaway: 'A raiva é como uma onda: sobe rápido e desce sozinha se você não alimentar. Pausar não é engolir; é escolher a hora de responder.',
-      bridge: 'Tamo junto'
+      pontes: { sorteio: ['Tamo junto', 'Boa semana pra você', 'Bom ter você na turma'], agradecer: ['Valeu por me defender no grupo', 'Valeu por não entrar na zoeira', 'Obrigado por me ouvir'] }
     },
     {
       id: 'l-lacos-1', trail: 'lacos', title: 'Fazer as pazes sem “mas”', min: 4, scene: 'amigos',
       setup: 'Você e a Heloísa brigaram ontem por causa de um jogo. Você falou uma coisa pesada. Hoje ela sentou longe de você.',
       ask: 'Como você puxa o assunto?',
       options: [
-        { t: 'Espero ela vir falar comigo.', r: 'Pode demorar. E, enquanto isso, cada uma fica achando que a outra não liga.' },
-        { t: 'Mando um meme, como se nada tivesse acontecido.', r: 'Às vezes quebra o gelo. Mas a frase pesada continua lá, sem ninguém falar dela.' },
-        { t: '“Foi mal pelo que eu falei. Bora conversar?”', r: 'Simples e direto. Você reconheceu sua parte sem precisar decidir quem estava certa no jogo.' },
-        { t: '“Desculpa, mas você também exagerou.”', r: 'O “mas” apaga tudo que veio antes. Ela ouve só a segunda parte e a briga recomeça.' }
+        { t: 'Espero ela vir falar comigo.', r: 'Pode demorar. E, enquanto isso, cada uma fica achando que a outra não liga.', p: { m: 'agradecer', t: 'Curti conversar com você', why: 'Esperar deixa a distância crescer. Dê o primeiro passo com alguém com quem você conversou bem.' } },
+        { t: 'Mando um meme, como se nada tivesse acontecido.', r: 'Às vezes quebra o gelo. Mas a frase pesada continua lá, sem ninguém falar dela.', p: { m: 'sorteio', t: 'Bora jogar junto um dia?', why: 'Leveza ajuda depois que o que pesou foi resolvido. Uma ponte leve pra começar.' } },
+        { t: '“Foi mal pelo que eu falei. Bora conversar?”', r: 'Simples e direto. Você reconheceu sua parte sem precisar decidir quem estava certa no jogo.', p: { m: 'agradecer', t: 'Valeu por ter feito as pazes', why: 'Fazer as pazes precisa de dois. Agradeça quem topou conversar com você.' } },
+        { t: '“Desculpa, mas você também exagerou.”', r: 'O “mas” apaga tudo que veio antes. Ela ouve só a segunda parte e a briga recomeça.', p: { m: 'agradecer', t: 'Obrigado por me ouvir', why: 'Ouvir sem “mas” é difícil. Agradeça quem já fez isso por você.' } }
       ],
       skill: 'Reparo sem “mas”',
       takeaway: 'Um bom pedido de desculpas tem duas partes: o que você fez e o que quer agora. A versão da outra pessoa pode vir depois, numa conversa.',
-      bridge: 'Curti conversar com você'
+      pontes: { sorteio: ['Bora jogar junto um dia?', 'Bom ter você na turma', 'Boa semana pra você'], agradecer: ['Curti conversar com você', 'Valeu por ter feito as pazes', 'Obrigado por me ouvir'] }
     },
     {
       id: 'l-escolhas-1', trail: 'escolhas', title: 'O print que está rodando', min: 5, scene: 'print',
       setup: 'Chega no seu celular uma foto do Ryan dormindo na excursão, de boca aberta, com uma legenda zoando. Já foi pra três grupos.',
       ask: 'O que você faz com ela?',
       options: [
-        { t: 'Encaminho. Todo mundo já viu mesmo.', r: 'Você vira mais um elo da corrente. Pro Ryan, cada encaminhada é mais uma pessoa rindo dele.' },
-        { t: 'Rio, mas não mando pra ninguém.', r: 'Você não espalhou, e isso conta. Mas quem mandou achou que você curtiu, e vai mandar a próxima.' },
-        { t: 'Respondo: “Apaga isso, mano, não é legal.”', r: 'Dá um frio na barriga. Mas, quando uma pessoa fala, outras costumam concordar. Muitas vezes a corrente para ali.' },
-        { t: 'Aviso um adulto de confiança da escola.', r: 'Se a foto já está em vários grupos, um adulto consegue agir mais rápido. Isso protege o Ryan, não te coloca contra a turma.' }
+        { t: 'Encaminho. Todo mundo já viu mesmo.', r: 'Você vira mais um elo da corrente. Pro Ryan, cada encaminhada é mais uma pessoa rindo dele.', p: { m: 'sorteio', t: 'Aqui ninguém fica sozinho', why: 'Cada encaminhada pesa. Uma mensagem gentil pesa para o outro lado.' } },
+        { t: 'Rio, mas não mando pra ninguém.', r: 'Você não espalhou, e isso conta. Mas quem mandou achou que você curtiu, e vai mandar a próxima.', p: { m: 'sorteio', t: 'Tamo junto', why: 'Não espalhar já conta. Agora dá pra ir além: um gesto de apoio.' } },
+        { t: 'Respondo: “Apaga isso, mano, não é legal.”', r: 'Dá um frio na barriga. Mas, quando uma pessoa fala, outras costumam concordar. Muitas vezes a corrente para ali.', p: { m: 'agradecer', t: 'Valeu por parar aquela zoeira', why: 'Falar exige coragem. Se alguém já fez isso, agradeça.' } },
+        { t: 'Aviso um adulto de confiança da escola.', r: 'Se a foto já está em vários grupos, um adulto consegue agir mais rápido. Isso protege o Ryan, não te coloca contra a turma.', p: { m: 'sorteio', t: 'Bom ter você na turma', why: 'Proteger alguém também é lembrar que essa pessoa pertence à turma.' } }
       ],
       skill: 'Pare, pense nas pessoas, escolha',
       takeaway: 'Espalhar imagem de alguém pra zoar é cyberbullying, e desde 2024 a lei brasileira trata isso como crime. Antes de encaminhar, pense: e se fosse eu?',
-      bridge: 'Valeu por me ajudar hoje'
+      pontes: { sorteio: ['Aqui ninguém fica sozinho', 'Tamo junto', 'Bom ter você na turma'], agradecer: ['Valeu por me defender', 'Valeu por me ajudar hoje', 'Valeu por parar aquela zoeira'] }
     }
   ];
 

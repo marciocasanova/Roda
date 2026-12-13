@@ -329,6 +329,7 @@
         buzz(10);
         const l = lessonOf(), i = +t.dataset.i, o = l.options[i];
         const first = !cur.querySelector('.opt.chosen');
+        if (first) curParams.ans = i;
         cur.querySelectorAll('.opt').forEach((b, k) => { b.classList.toggle('chosen', k === i); b.classList.toggle('dim', k !== i); });
         cur.querySelector('[data-hint]').textContent = 'Toque nas outras para ver o que aconteceria.';
         cur.querySelector('[data-dot="1"]').classList.add('on');
@@ -340,7 +341,7 @@
         if (first) setTimeout(() => scrollTo(res, 240), 160);
       },
       skill: () => {
-        buzz(); const l = lessonOf(), tr = trailOf(l.trail);
+        buzz(); const l = lessonOf(), tr = trailOf(l.trail), rec = l.options[curParams.ans || 0].p;
         cur.querySelector('[data-dot="2"]').classList.add('on');
         const st = cur.querySelector('[data-stage]');
         st.style.transition = 'opacity .3s, transform .3s'; st.style.opacity = '0'; st.style.transform = 'translateY(-8px)';
@@ -358,7 +359,8 @@
             <p class="small center rise" style="--d:5;margin-top:12px">${tr.casel} (CASEL) · competência ${tr.bncc}</p>
             <div class="card accent rise" style="--d:6;margin-top:22px">
               <span class="eyebrow" style="color:#9A3A22">Agora, com a turma</span>
-              <p class="body" style="margin-top:6px">Habilidade se treina com gente. Mande uma ponte: <b>“${l.bridge}”</b>.</p>
+              <p class="body" style="margin-top:6px">Pela sua resposta, a ponte que combina é <b>“${rec.t}”</b>${rec.m === 'sorteio' ? ', para quem o sorteio escolher' : ', para alguém que você escolher'}.</p>
+              <p class="small" style="margin-top:8px;color:#7A3A26">${rec.why}</p>
             </div>
             <button class="btn accent rise" style="--d:7;margin-top:14px" data-act="finish" data-to="ponte">${I('pontes', 18)} Mandar minha ponte</button>
             <button class="btn ghost rise" style="--d:8;margin-top:8px" data-act="finish" data-to="home">Voltar para a roda</button>
@@ -370,7 +372,7 @@
       finish: (t) => {
         buzz(); const l = lessonOf();
         stack = [];
-        if (t.dataset.to === 'ponte') { stack = [{ name: 'home', params: {} }]; go('ponte', { suggest: l.bridge }, 'fwd'); }
+        if (t.dataset.to === 'ponte') { stack = [{ name: 'home', params: {} }]; go('ponte', { lid: l.id, ans: curParams.ans || 0 }, 'fwd'); }
         else go('home', {}, 'back');
       }
     }
@@ -385,6 +387,18 @@
     C.forEach((c, i) => { if (i === D.me || sentTo.includes(i)) return; if (best === null || deg[i] < deg[best]) best = i; });
     return best == null ? 1 : best;
   }
+  // mensagens da ponte: as da lição (pela resposta dada) vêm primeiro, depois as gerais
+  function ponteCtx(p) {
+    const l = p.lid ? D.lessons.find((x) => x.id === p.lid) : null;
+    const rec = l ? l.options[p.ans || 0].p : null;
+    const list = (m) => {
+      const base = m === 'sorteio' ? D.bridgeNeutral : D.bridgeThanks;
+      const own = l ? l.pontes[m] : [];
+      return own.concat(base.filter((x) => !own.includes(x))).slice(0, 6);
+    };
+    return { l, rec, list, sug: (m) => (rec && rec.m === m ? rec.t : null) };
+  }
+  const keep = () => ({ lid: curParams.lid, ans: curParams.ans });
   function msgList(list, sug) {
     const first = list.includes(sug) ? sug : list[0];
     const msgs = [first].concat(list.filter((m) => m !== first));
@@ -421,19 +435,20 @@
           <div data-msgs></div>
         </div>`;
       }
-      const sug = p.suggest && D.bridgeThanks.includes(p.suggest) ? p.suggest : null;
+      const ctx = ponteCtx(p), rec = ctx.rec;
+      const badge = (m) => rec && rec.m === m ? `<span class="tag accent-tag">Combina com sua resposta</span>` : '';
       return `${head}
         <h1 class="title rise" style="--d:0">Mandar uma ponte</h1>
         <p class="lead rise" style="--d:1;margin:10px 0 22px">Uma por dia. Mensagens prontas e gentis, sem chat e sem texto livre.</p>
         <div class="col" style="gap:10px">
-          <button class="card tap row rise" style="--d:2;align-items:flex-start" data-act="mode" data-m="sorteio"><span class="av" style="width:44px;height:44px;background:var(--accent-soft)">${I('shuffle', 20)}</span><span class="grow"><span class="h3">Sorteio da turma</span><br><span class="small">O app escolhe um colega. As mensagens servem para qualquer pessoa: “Bom ter você na turma”, “Boa semana pra você”.</span></span><span class="chev">${I('arrow', 16)}</span></button>
-          <button class="card tap row rise" style="--d:3;align-items:flex-start" data-act="mode" data-m="agradecer"><span class="av" style="width:44px;height:44px;background:#C9D8C2">${I('hug', 20)}</span><span class="grow"><span class="h3">Agradecer alguém</span><br><span class="small">Você escolhe quem e o motivo${sug ? `. Sugestão da lição: “${sug}”` : ': uma ajuda, uma ideia, um convite'}.</span></span><span class="chev">${I('arrow', 16)}</span></button>
+          <button class="card tap row rise" style="--d:2;align-items:flex-start" data-act="mode" data-m="sorteio"><span class="av" style="width:44px;height:44px;background:var(--accent-soft)">${I('shuffle', 20)}</span><span class="grow">${badge('sorteio')}<span class="h3">Sorteio da turma</span><br><span class="small">O app escolhe um colega. As mensagens servem para qualquer pessoa${rec && rec.m === 'sorteio' ? `. Da sua lição: “${rec.t}”` : ': “Bom ter você na turma”, “Boa semana pra você”'}.</span></span><span class="chev">${I('arrow', 16)}</span></button>
+          <button class="card tap row rise" style="--d:3;align-items:flex-start" data-act="mode" data-m="agradecer"><span class="av" style="width:44px;height:44px;background:#C9D8C2">${I('hug', 20)}</span><span class="grow">${badge('agradecer')}<span class="h3">Agradecer alguém</span><br><span class="small">Você escolhe quem e o motivo${rec && rec.m === 'agradecer' ? `. Da sua lição: “${rec.t}”` : ': uma ajuda, uma ideia, um convite'}.</span></span><span class="chev">${I('arrow', 16)}</span></button>
         </div>
         <p class="small rise" style="--d:4;margin-top:18px">Ninguém vê quantas pontes cada colega recebeu. Quem recebe pouco entra com prioridade no sorteio, sem que ninguém saiba.</p>`;
     },
     act: {
-      again: () => { buzz(); S.bridgeToday = null; save(); go('ponte', { again: true, suggest: curParams.suggest }, 'fade'); },
-      mode: (t) => { buzz(); nav('ponte', { mode: t.dataset.m, again: true, suggest: curParams.suggest }, 'fwd'); },
+      again: () => { buzz(); S.bridgeToday = null; save(); go('ponte', Object.assign({ again: true }, keep()), 'fade'); },
+      mode: (t) => { buzz(); nav('ponte', Object.assign({ mode: t.dataset.m, again: true }, keep()), 'fwd'); },
       spin: (t) => {
         buzz(12); t.disabled = true; t.textContent = 'Sorteando…';
         const target = pickTarget();
@@ -449,7 +464,7 @@
           curParams.target = target; t.style.display = 'none';
           cur.querySelector('[data-msgs]').innerHTML = `
             <h2 class="h2 reveal" style="margin:26px 0 12px">O que você quer dizer para ${nm(C[target])}?</h2>
-            ${msgList(D.bridgeNeutral, curParams.suggest)}
+            ${(() => { const c = ponteCtx(curParams); return msgList(c.list('sorteio'), c.sug('sorteio')); })()}
             <p class="small reveal" style="margin-top:12px;animation-delay:.4s">${nm(C[target])} recebe sem ranking nem contagem. Pode responder só com reações.</p>
             <button class="btn accent reveal" style="margin-top:16px;animation-delay:.45s" data-act="send">${I('send', 18)} Enviar ponte</button>`;
           setTimeout(() => scrollTo(cur.querySelector('[data-msgs]'), 120), 250);
@@ -462,7 +477,7 @@
         const fresh = !box.innerHTML;
         box.innerHTML = `
           <h2 class="h2 ${fresh ? 'reveal' : ''}" style="margin:26px 0 12px">O que aconteceu com ${nm(C[id])}?</h2>
-          ${msgList(D.bridgeThanks, curParams.suggest)}
+          ${(() => { const c = ponteCtx(curParams); return msgList(c.list('agradecer'), c.sug('agradecer')); })()}
           <button class="btn accent ${fresh ? 'reveal' : ''}" style="margin-top:16px;animation-delay:.45s" data-act="send">${I('send', 18)} Enviar ponte</button>`;
         if (fresh) setTimeout(() => scrollTo(box, 120), 200);
       },
