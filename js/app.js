@@ -240,7 +240,7 @@
         <div class="card ink rise" style="--d:3;margin-top:12px">
           <div class="row between"><span class="eyebrow">Missão da turma</span><span class="small">até sexta</span></div>
           <h2 class="h2" style="margin:8px 0 8px">Ninguém fica de fora</h2>
-          <p class="small" style="margin-bottom:16px">48 pontes juntos, e todo mundo recebe pelo menos uma. Quando a roda fecha, a turma inteira comemora.</p>
+          <p class="small" style="margin-bottom:16px">48 pontes juntos, e todo mundo recebe o mesmo tanto. Quando a roda fecha, a turma inteira comemora.</p>
           <div class="meter"><i data-w="${pct()}%"></i></div>
           <div class="row between" style="margin-top:10px;font-size:13px;font-weight:600"><span>${n} de ${D.missionGoal}</span><span class="muted">${n >= D.missionGoal ? 'missão cumprida' : 'faltam ' + (D.missionGoal - n)}</span></div>
           ${n >= D.missionGoal ? `<button class="btn accent" style="margin-top:14px" data-go="celebrate" data-how="up">Ver a roda fechar</button>` : ''}
@@ -379,13 +379,15 @@
   };
 
   function pickTarget() {
-    // prioridade silenciosa para quem recebeu menos (o aluno nunca vê esse critério)
+    // equilíbrio silencioso: o sorteio sempre escolhe entre quem recebeu MENOS pontes na semana
+    // (contando agradecimentos). Assim os agradecimentos são compensados e todo mundo fecha a semana
+    // com o mesmo número. O aluno nunca vê esse critério nem a contagem de ninguém.
     const deg = C.map(() => 0);
     links().forEach(([a, b]) => { deg[a]++; deg[b]++; });
-    const sentTo = S.extra.map((x) => x.to);
-    let best = null;
-    C.forEach((c, i) => { if (i === D.me || sentTo.includes(i)) return; if (best === null || deg[i] < deg[best]) best = i; });
-    return best == null ? 1 : best;
+    const cand = C.map((c, i) => i).filter((i) => i !== D.me);
+    const min = Math.min.apply(null, cand.map((i) => deg[i]));
+    const tie = cand.filter((i) => deg[i] === min);
+    return tie[Math.floor(Math.random() * tie.length)];
   }
   // mensagens da ponte: as da lição (pela resposta dada) vêm primeiro, depois as gerais
   function ponteCtx(p) {
@@ -414,8 +416,9 @@
         return `${head}<div class="col" style="align-items:center;text-align:center;gap:0;margin-top:40px">
             <div class="rise" style="--d:0">${A.avatar(c, 96)}</div>
             <h1 class="title rise" style="--d:1;margin-top:22px">Sua ponte de hoje já foi para ${nm(c)}.</h1>
-            <p class="lead rise" style="--d:2;margin-top:12px">Amanhã tem outra. Ao longo do mês, o sorteio garante que todo mundo da turma receba.</p>
-            <button class="btn ghost rise" style="--d:3;margin-top:26px" data-act="again">Mandar mais uma (só na demonstração)</button>
+            <p class="lead rise" style="--d:2;margin-top:12px">Amanhã tem outra. O sorteio equilibra a turma: no fim da semana, todo mundo recebeu o mesmo número de pontes.</p>
+            <button class="btn rise" style="--d:3;margin-top:26px" data-act="mode" data-m="agradecer">${I('hug', 18)} Agradecer alguém</button>
+            <button class="btn ghost rise" style="--d:4;margin-top:8px" data-act="again">Sortear mais uma (só na demonstração)</button>
           </div>`;
       }
       if (p.mode === 'sorteio') {
@@ -441,10 +444,10 @@
         <h1 class="title rise" style="--d:0">Mandar uma ponte</h1>
         <p class="lead rise" style="--d:1;margin:10px 0 22px">Uma por dia. Mensagens prontas e gentis, sem chat e sem texto livre.</p>
         <div class="col" style="gap:10px">
-          <button class="card tap row rise" style="--d:2;align-items:flex-start" data-act="mode" data-m="sorteio"><span class="av" style="width:44px;height:44px;background:var(--accent-soft)">${I('shuffle', 20)}</span><span class="grow">${badge('sorteio')}<span class="h3">Sorteio da turma</span><br><span class="small">O app escolhe um colega. As mensagens servem para qualquer pessoa${rec && rec.m === 'sorteio' ? `. Da sua lição: “${rec.t}”` : ': “Bom ter você na turma”, “Boa semana pra você”'}.</span></span><span class="chev">${I('arrow', 16)}</span></button>
-          <button class="card tap row rise" style="--d:3;align-items:flex-start" data-act="mode" data-m="agradecer"><span class="av" style="width:44px;height:44px;background:#C9D8C2">${I('hug', 20)}</span><span class="grow">${badge('agradecer')}<span class="h3">Agradecer alguém</span><br><span class="small">Você escolhe quem e o motivo${rec && rec.m === 'agradecer' ? `. Da sua lição: “${rec.t}”` : ': uma ajuda, uma ideia, um convite'}.</span></span><span class="chev">${I('arrow', 16)}</span></button>
+          <button class="card tap row rise" style="--d:2;align-items:flex-start" data-act="mode" data-m="sorteio"><span class="av" style="width:44px;height:44px;background:var(--accent-soft)">${I('shuffle', 20)}</span><span class="grow">${badge('sorteio')}<span class="h3">Sorteio da turma</span><br><span class="small">Sua ponte do dia. O app escolhe um colega e as mensagens servem para qualquer pessoa${rec && rec.m === 'sorteio' ? `. Da sua lição: “${rec.t}”` : ': “Bom ter você na turma”, “Boa semana pra você”'}.</span></span><span class="chev">${I('arrow', 16)}</span></button>
+          <button class="card tap row rise" style="--d:3;align-items:flex-start" data-act="mode" data-m="agradecer"><span class="av" style="width:44px;height:44px;background:#C9D8C2">${I('hug', 20)}</span><span class="grow">${badge('agradecer')}<span class="h3">Agradecer alguém</span><br><span class="small">Extra, quando quiser. Você escolhe quem e o motivo${rec && rec.m === 'agradecer' ? `. Da sua lição: “${rec.t}”` : ': uma ajuda, uma ideia, um convite'}.</span></span><span class="chev">${I('arrow', 16)}</span></button>
         </div>
-        <p class="small rise" style="--d:4;margin-top:18px">Ninguém vê quantas pontes cada colega recebeu. Quem recebe pouco entra com prioridade no sorteio, sem que ninguém saiba.</p>`;
+        <p class="small rise" style="--d:4;margin-top:18px">Ninguém vê quantas pontes cada colega recebeu. O sorteio compensa os agradecimentos: no fim da semana, todo mundo da turma recebeu o mesmo número de pontes.</p>`;
     },
     act: {
       again: () => { buzz(); S.bridgeToday = null; save(); go('ponte', Object.assign({ again: true }, keep()), 'fade'); },
@@ -486,8 +489,9 @@
         buzz(15); t.disabled = true;
         const target = curParams.target, msg = curParams.msg;
         const f = document.createElement('div'); f.className = 'flyer'; app.appendChild(f); setTimeout(() => f.remove(), 1100);
-        S.extra = S.extra.filter((x) => x.to !== target);
-        S.extra.push({ to: target, msg }); S.bridgeToday = target; save();
+        S.extra.push({ to: target, msg });
+        if (curParams.mode === 'sorteio') S.bridgeToday = target;
+        save();
         setTimeout(() => {
           const st = cur.querySelector('[data-stage]'), n = count();
           cur.scrollTo({ top: 0 });
@@ -577,7 +581,7 @@
         <h1 class="title-l rise" style="--d:1;margin-top:8px">A roda <em>fechou</em>.</h1>
         <div class="rodawrap" style="max-width:330px;margin-top:18px">${A.roda({ links: D.seedLinks.concat(extraLinks) })}
           <div class="rcenter"><b>48</b><span>pontes</span></div></div>
-        <p class="lead rise" style="--d:3;margin-top:16px">O 8º B fez 48 pontes e todo mundo recebeu pelo menos uma. Ninguém ficou de fora.</p>
+        <p class="lead rise" style="--d:3;margin-top:16px">O 8º B fez 48 pontes e todo mundo recebeu o mesmo número. Ninguém ficou de fora.</p>
         <button class="btn accent rise" style="--d:5;margin-top:22px" data-act="hug">${I('hug', 18)} Abraço da turma</button>
         <button class="btn ghost rise" style="--d:6;margin-top:8px" data-act="home">Voltar para a roda</button>
       </div>`,
@@ -647,7 +651,7 @@
     const max = Math.max.apply(null, d.weeks);
     return `<div class="grid2" style="margin-top:16px">
         <div class="card stat rise" style="--d:3"><b><span data-count="${d.part}">0</span>%</b><small>participaram nesta semana</small></div>
-        <div class="card stat rise" style="--d:4"><b><span data-count="${d.cob}">0</span>%</b><small>receberam ao menos uma ponte</small></div>
+        <div class="card stat rise" style="--d:4"><b>4 a 5</b><small>pontes recebidas por cada aluno, sem exceção</small></div>
         <div class="card stat rise" style="--d:5"><b>${d.miss}/3</b><small>missões da turma concluídas</small></div>
         <div class="card stat rise ${d.conv ? 'accent' : ''}" style="--d:6"><b>${d.conv}</b><small>${d.conv ? 'pedido de conversa novo' : 'pedidos de conversa'}</small></div>
       </div>
@@ -662,7 +666,7 @@
       <div class="section rise" style="--d:8"><span class="eyebrow">Atenção</span>
         <div class="card">
           <div class="row" style="gap:8px">${I('eye', 18)}<span class="h3">Verificar conexão</span></div>
-          <p class="small" style="margin:8px 0 12px"><b style="color:var(--ink)">${d.alert.length} aluno${d.alert.length > 1 ? 's' : ''}</b> do ${k} ${d.alert.length > 1 ? 'receberam' : 'recebeu'} menos de uma ponte nos últimos 14 dias. O sorteio já está dando prioridade ${d.alert.length > 1 ? 'a esses alunos' : 'a essa pessoa'}.</p>
+          <p class="small" style="margin:8px 0 12px"><b style="color:var(--ink)">${d.alert.length} aluno${d.alert.length > 1 ? 's' : ''}</b> do ${k} só ${d.alert.length > 1 ? 'receberam' : 'recebeu'} pontes do sorteio nos últimos 14 dias, nenhum agradecimento espontâneo. O sorteio garante que todos recebam o mesmo número; quem nunca é escolhido por um colega é o sinal que importa.</p>
           <div class="names" data-names>${d.alert.map((n) => `<p class="h3" style="padding:2px 0">${n}</p>`).join('')}<p class="small" style="padding:6px 0 12px">Só a orientação vê esses nomes. Não é diagnóstico: é um convite para olhar de perto.</p></div>
           <button class="btn small light" data-act="names">Ver nomes</button>
           <p class="small" style="margin-top:12px">Sugestão: uma atividade em duplas sorteadas nesta semana.</p>
