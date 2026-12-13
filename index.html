@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preload" href="fonts/Newsreader.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/Inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/app.css?v=9">
+<link rel="stylesheet" href="css/app.css?v=10">
 </head>
 <body>
 <main id="app">
@@ -27,8 +27,20 @@
     <button class="tab" data-tab="ajuda"><svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.2-9-8.6C1.6 8.2 3.6 5 7 5c2 0 3.6 1.2 5 3 1.4-1.8 3-3 5-3 3.4 0 5.4 3.2 4 6.4-2 4.4-9 8.6-9 8.6z"/></svg>Ajuda</button>
   </nav>
 </main>
-<script src="js/data.js?v=9"></script>
-<script src="js/art.js?v=9"></script>
-<script src="js/app.js?v=9"></script>
+<script src="js/data.js?v=10"></script>
+<script src="js/art.js?v=10"></script>
+<script src="js/app.js?v=10"></script>
+<script>
+/* Autocorreção: se o app não abriu (arquivo não carregou), limpa o cache e recarrega uma vez. */
+setTimeout(function () {
+  if (document.querySelector('.screen')) { sessionStorage.removeItem('roda-fix'); return; }
+  if (sessionStorage.getItem('roda-fix')) return;
+  sessionStorage.setItem('roda-fix', '1');
+  var p = [];
+  if (navigator.serviceWorker) p.push(navigator.serviceWorker.getRegistrations().then(function (rs) { return Promise.all(rs.map(function (r) { return r.unregister(); })); }));
+  if (window.caches) p.push(caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }));
+  Promise.all(p).catch(function () {}).then(function () { location.reload(); });
+}, 3500);
+</script>
 </body>
 </html>

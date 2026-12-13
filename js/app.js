@@ -758,7 +758,7 @@
   /* ---------- início ---------- */
   go('splash', {}, 'fade');
   if (window.Capacitor) document.documentElement.classList.add('native');
-  else if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  else if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     let reloaded = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => { if (!reloaded && navigator.serviceWorker.controller) { reloaded = true; location.reload(); } });
     window.addEventListener('load', () => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((r) => r.update()).catch(() => {}));
