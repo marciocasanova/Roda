@@ -47,7 +47,7 @@ window.RODA_DATA = (function () {
   ];
 
   const trails = [
-    { id: 'eu', casel: 'Autoconsciência', name: 'Eu por dentro', bncc: 'BNCC 8', color: '#CEC7E6', ink: '#4B3A8C',
+    { id: 'eu', casel: 'Autoconsciência', name: 'Autoconhecimento', bncc: 'BNCC 8', color: '#CEC7E6', ink: '#4B3A8C',
       blurb: 'Perceber o que você sente e por quê.' },
     { id: 'controle', casel: 'Autogestão', name: 'No controle', bncc: 'BNCC 8 e 10', color: '#BFD6E0', ink: '#1F5878',
       blurb: 'Dar uma pausa antes de reagir.' },
