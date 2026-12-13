@@ -342,6 +342,7 @@
       },
       skill: () => {
         buzz(); const l = lessonOf(), tr = trailOf(l.trail), rec = l.options[curParams.ans || 0].p;
+        curParams.pi = 0;
         cur.querySelector('[data-dot="2"]').classList.add('on');
         const st = cur.querySelector('[data-stage]');
         st.style.transition = 'opacity .3s, transform .3s'; st.style.opacity = '0'; st.style.transform = 'translateY(-8px)';
@@ -359,8 +360,9 @@
             <p class="small center rise" style="--d:5;margin-top:12px">${tr.casel} (CASEL) · competência ${tr.bncc}</p>
             <div class="card accent rise" style="--d:6;margin-top:22px">
               <span class="eyebrow" style="color:#9A3A22">Agora, com a turma</span>
-              <p class="body" style="margin-top:6px">Pela sua resposta, a ponte que combina é <b>“${rec.t}”</b>${rec.m === 'sorteio' ? ', para quem o sorteio escolher' : ', para alguém que você escolher'}.</p>
-              <p class="small" style="margin-top:8px;color:#7A3A26">${rec.why}</p>
+              <p class="body" style="margin-top:6px">Escolha a ponte que você quer mandar. A primeira combina com a sua resposta.</p>
+              <p class="small" style="margin-top:6px;color:#7A3A26">${rec.why}</p>
+              <div class="col" style="gap:8px;margin-top:14px">${lessonOpts(l, rec).map((o, i) => `<button class="msg ${i === 0 ? 'sel' : ''}" data-act="psel" data-i="${i}"><span class="tick">${I('check', 13, 2.4)}</span><span class="grow">${o.t}<br><small class="msg-sub">${o.m === 'sorteio' ? 'Para quem o sorteio escolher' : 'Você escolhe para quem'}</small></span></button>`).join('')}</div>
             </div>
             <button class="btn accent rise" style="--d:7;margin-top:14px" data-act="finish" data-to="ponte">${I('pontes', 18)} Mandar minha ponte</button>
             <button class="btn ghost rise" style="--d:8;margin-top:8px" data-act="finish" data-to="home">Voltar para a roda</button>
@@ -369,10 +371,15 @@
           setTimeout(() => burst(28, '18%'), 500);
         }, 300);
       },
+      psel: (t) => { buzz(); curParams.pi = +t.dataset.i; cur.querySelectorAll('[data-act="psel"]').forEach((b) => b.classList.toggle('sel', b === t)); },
       finish: (t) => {
         buzz(); const l = lessonOf();
         stack = [];
-        if (t.dataset.to === 'ponte') { stack = [{ name: 'home', params: {} }]; go('ponte', { lid: l.id, ans: curParams.ans || 0 }, 'fwd'); }
+        if (t.dataset.to === 'ponte') {
+          const ans = curParams.ans || 0, o = lessonOpts(l, l.options[ans].p)[curParams.pi || 0];
+          stack = [{ name: 'home', params: {} }, { name: 'ponte', params: { lid: l.id, ans } }];
+          go('ponte', { lid: l.id, ans, mode: o.m, msg: o.t, again: true }, 'fwd');
+        }
         else go('home', {}, 'back');
       }
     }
@@ -398,9 +405,17 @@
       const own = l ? l.pontes[m] : [];
       return own.concat(base.filter((x) => !own.includes(x))).slice(0, 6);
     };
-    return { l, rec, list, sug: (m) => (rec && rec.m === m ? rec.t : null) };
+    return { l, rec, list, sug: (m) => (p.msg && p.mode === m ? p.msg : rec && rec.m === m ? rec.t : null) };
   }
   const keep = () => ({ lid: curParams.lid, ans: curParams.ans });
+  // 5 pontes pela resposta: a sugerida primeiro, depois as do mesmo tipo, depois as do outro tipo
+  function lessonOpts(l, rec) {
+    const other = rec.m === 'sorteio' ? 'agradecer' : 'sorteio';
+    const out = [{ m: rec.m, t: rec.t }];
+    l.pontes[rec.m].concat([]).forEach((t) => { if (t !== rec.t) out.push({ m: rec.m, t }); });
+    l.pontes[other].forEach((t) => out.push({ m: other, t }));
+    return out.slice(0, 5);
+  }
   function msgList(list, sug) {
     const first = list.includes(sug) ? sug : list[0];
     const msgs = [first].concat(list.filter((m) => m !== first));
