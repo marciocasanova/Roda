@@ -58,14 +58,16 @@
   /* Sorteio: cada presente escreve 1 e recebe 1; começa por quem tem menos conexões;
      prefere laço zero; no empate, quem escreve é mais conectado; sem repetir 4 rodas; sem mão dupla. */
   /* Colega da semana: o sorteio de segunda cobre a turma inteira (inclusive quem vai faltar). */
+  function seeded(seed) { let a = 0; for (const c of seed) a = (a * 31 + c.charCodeAt(0)) | 0; return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let x = Math.imul(a ^ (a >>> 15), 1 | a); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; }; }
   function suggest(t) {
     const P = t.names.map((_, i) => i);
+    const R = seeded(t.id + ':' + (S.history[t.id] || []).length + ':' + JSON.stringify(S.blocked[t.id] || []));
     if (P.length < 2) return [];
     const recent = recentSet(t);
     let best = null;
     for (const strict of [true, false]) {
       for (let k = 0; k < 400; k++) {
-        const order = P.slice().sort(() => Math.random() - 0.5).sort((a, b) => degree(t, a) - degree(t, b));
+        const order = P.slice().sort(() => R() - 0.5).sort((a, b) => degree(t, a) - degree(t, b));
         const used = new Set(), sendsTo = {}, pairs = [];
         let ok = true, novel = 0;
         for (const r of order) {
@@ -75,7 +77,7 @@
           let pick = null, top = -Infinity;
           cands.forEach((w) => {
             const b = bond(t, w, r);
-            const sc = (b === 0 ? 100 : -10 * b) + degree(t, w) + Math.random() * 3;
+            const sc = (b === 0 ? 100 : -10 * b) + degree(t, w) + R() * 3;
             if (sc > top) { top = sc; pick = w; }
           });
           used.add(pick); sendsTo[pick] = r; pairs.push([pick, r]);
@@ -179,6 +181,7 @@
       <h1 class="title">Boa semana, Renata.</h1>
       <p class="lead">Tema desta semana em todas as turmas: <em>${THEME}</em>. Cada roda leva 15 minutos.</p>
       <div class="grid section">${cards}</div>
+      <div class="section">${glossary(true)}</div>
       <div class="section row between">
         <p class="small">Os nomes de quem está sem ponte espontânea ficam só com a orientação, nunca nesta tela.</p>
         <div class="row"><a class="link" href="#registros">Registros das rodas (${S.registros.length})</a>
@@ -193,6 +196,9 @@
   function preparar(t) {
     const P = pairsOf(t), names = t.names, abs = absentOf(t);
     const novel = P.filter(([w, r]) => bond(t, w, r) === 0).length;
+    const named = P.filter(([w]) => !knows(t, w) && !abs.includes(w));
+    const blank = P.filter(([w]) => knows(t, w) && !abs.includes(w)).length;
+    const pend = P.filter(([w, r]) => abs.includes(w) || abs.includes(r)).length;
     const lesson = D.lessons[t.lesson];
     const blocked = S.blocked[t.id] || [];
     const opts = names.map((n, i) => `<option value="${i}">${esc(n)}</option>`).join('');
@@ -209,14 +215,14 @@
 
       ${tab === 'roteiro' ? `<div class="cols2 section">
         <div class="card">
-          <span class="eyebrow">Roteiro (15 min)</span>
+          <span class="eyebrow">Roteiro · 15 min no total</span>
           <ol class="script">
-            <li><b>Abertura (2 min).</b> Lembre a lição feita em casa e mostre a roda. A tela não mostra números: quem ficou sem laço não aparece.</li>
-            <li><b>Espelho (5 min).</b> Projete o resultado da lição âncora, “${esc(lesson.title)}” (feita de segunda até a véspera). Pergunte por que tanta gente escolheu cada opção.</li>
-            <li><b>Votação ao vivo.</b> Conte as mãos. Se houve lição em casa, a tela compara casa e sala: a diferença costuma render a melhor conversa.</li>
-            <li><b>Conversa (3 min).</b> Use as perguntas da tela. Deixe a turma falar mais que você.</li>
-            <li><b>Bilhete (4 min).</b> Cada um escreve para o colega da semana. Quem não viu no app recebe o nome no cartão. Recolha, dê uma olhada.</li>
-            <li><b>Entrega em mãos (2 min).</b> Devolva os bilhetes a quem escreveu; cada um entrega ao seu colega. É a hora da revelação.</li>
+            <li><b>Abertura (1 min).</b> Lembre a lição feita em casa e mostre a roda. A tela não mostra números: quem ficou sem laço não aparece.</li>
+            <li><b>Espelho (3 min).</b> Projete o resultado da lição âncora, “${esc(lesson.title)}” (feita de segunda até a véspera). Pergunte por que tanta gente escolheu cada opção.</li>
+            <li><b>Votação ao vivo (2 min).</b> Conte as mãos e só depois revele o resultado de casa ao lado.</li>
+            <li><b>Conversa (3 min).</b> Comece pela diferença entre casa e sala. Deixe a turma falar mais que você.</li>
+            <li><b>Bilhete (4 min).</b> Cada um escreve para o colega da semana. Quem não viu no app recebe o cartão com o nome. Circule pela sala enquanto escrevem.</li>
+            <li><b>Entrega em mãos (1 min).</b> Cada um entrega o bilhete ao seu colega. É a hora da revelação. Bilhete inadequado fica com você.</li>
             <li><b>Semana que vem (1 min).</b> Meta da lição batida? A turma vota o tema. Segunda, o app revela o novo colega.</li>
           </ol>
           <p class="small" style="margin-top:12px"><b>Habilidade BNCC:</b> EF69LP15, discussão oral respeitando turnos de fala. <b>Tema transversal:</b> prevenção de violência e bullying (LDB, arts. 12 e 26).</p>
@@ -232,11 +238,13 @@
           </div>
           <div class="card" style="margin-top:14px">
             <div class="row between"><span class="eyebrow">Mapa real da turma</span><span class="small">só você vê · não projete</span></div>
-            <div style="max-width:220px;margin:10px auto 0">${rodaSvg(t)}</div>
-            <div class="kv"><span class="muted">Pontes do app nesta semana</span><b>${t.links.length} de ${t.goal}</b></div>
+            <div style="max-width:320px;margin:10px auto 0">${realMap(t)}</div>
+            <p class="small" style="margin:6px 0 4px"><b style="color:var(--ink)">Como ler:</b> cada círculo é um aluno (iniciais; passe o mouse para ver o nome). Cada linha liga dois alunos que já trocaram ponte. <span style="color:var(--accent);font-weight:600">Em vermelho</span>, quem não tem nenhum laço.</p>
+            <div class="kv"><span class="muted">Pontes trocadas no app</span><b>${t.links.length}, entre ${(() => { const u = new Set(); t.links.forEach(([a, b]) => u.add(Math.min(a, b) + '-' + Math.max(a, b))); return u.size; })()} pares</b></div>
             <div class="kv"><span class="muted">Alunos sem nenhum laço</span><b>${t.names.filter((_, i) => degree(t, i) === 0).length}</b></div>
-            <p class="small" style="margin-top:6px">Os pares da ponte escrita já priorizam quem tem menos laços.</p>
+            <p class="small" style="margin-top:6px">O sorteio do colega da semana já prioriza quem tem menos laços.</p>
           </div>
+          <div style="margin-top:14px">${glossary(false)}</div>
           <button class="btn full" style="margin-top:14px" data-tab="presenca">Próximo: presença</button>
         </div>
       </div>` : ''}
@@ -264,8 +272,8 @@
             <div class="stat"><b>${P.filter(([w]) => knows(t, w)).length}</b><span>já sabem pelo app; ${P.filter(([w]) => !knows(t, w)).length} recebem o nome no cartão</span></div>
             <div class="stat"><b>${t.missions}</b><span>missões presenciais feitas na semana</span></div>
             <div class="stat"><b>${names.length - abs.length}</b><span>presentes, ${abs.length} ${abs.length === 1 ? 'falta' : 'faltas'}</span></div>
-            <button class="btn accent full" style="margin-top:14px" data-p="print">Imprimir cartões (${P.length})</button>
-            <p class="small" style="margin-top:10px">A lista de pares nunca é projetada. Fica com você, no papel.</p>
+            <button class="btn accent full" style="margin-top:14px" data-p="print">Imprimir ${named.length} ${named.length === 1 ? 'cartão' : 'cartões'} com nome</button>
+            <p class="small" style="margin-top:10px">Só para quem descobre o colega na roda. Os outros ${blank} presentes escrevem em qualquer papel ou num cartão em branco (impresso junto). ${abs.length ? `${pend} ${pend === 1 ? 'bilhete fica' : 'bilhetes ficam'} para a próxima aula por causa das faltas.` : ''} A lista de pares nunca é projetada.</p>
           </div>
           <div class="card soft" style="margin-top:14px">
             <span class="eyebrow">Não parear (confidencial)</span>
@@ -279,7 +287,11 @@
         </div>
       </div>` : ''}
       </div>
-      <div class="print-only"><div class="cards">${P.map(([w, r], k) => `<div class="pcard">
+      <div class="print-only"><div class="cards">${named.concat(Array.from({ length: blank }, () => [null, null])).map(([w, r], k) => w === null ? `<div class="pcard">
+        <div><div class="from">Colega da semana · ${t.name} · ${THEME}</div><div class="to">Para ____________________</div></div>
+        <div class="start">${STARTERS[k % STARTERS.length]}</div>
+        <div class="lines"></div><div class="lines"></div>
+        <div class="from">De: ____________________ (assine)</div></div>` : `<div class="pcard">
         <div><div class="from">Colega da semana · ${t.name} · ${THEME}</div><div class="to">Para ${esc(names[r])}</div></div>
         <div class="start">${STARTERS[k % STARTERS.length]}</div>
         <div class="lines"></div><div class="lines"></div>
@@ -290,6 +302,7 @@
     root.querySelectorAll('[data-abs]').forEach((el) => el.onclick = () => {
       still(); const i = +el.dataset.abs, a = absentOf(t);
       S.absent[t.id] = a.includes(i) ? a.filter((x) => x !== i) : a.concat(i);
+      delete S.close[t.id];
       selRow = null; prepMsg = ''; save(); preparar(t);
     });
     root.querySelectorAll('[data-row]').forEach((el) => el.onclick = () => {
@@ -320,6 +333,27 @@
   }
 
   /* ---------- 4. Modo roda (projeção) ---------- */
+  const GLOSS = [
+    ['Ponte', 'Mensagem gentil pronta que o aluno manda no app para um colega sorteado, uma por dia. Não existe texto livre.'],
+    ['Laço', 'Dois alunos que já trocaram pelo menos uma ponte. Aluno sem laço é quem ninguém procurou ainda.'],
+    ['Colega da semana', 'Colega sorteado na segunda, em segredo, para cada aluno. O sorteio prioriza pares sem laço. Na roda, cada um entrega um bilhete em mãos para o seu.'],
+    ['Missão', 'Ação presencial pequena com o colega da semana, como cumprimentar pelo nome ou descobrir um gosto. O aluno só marca “feito”.'],
+    ['Lição âncora', 'A lição de segunda. É a que vai para o espelho da roda; fecha na véspera, às 22h.'],
+    ['Espelho', 'O total de respostas da turma na lição âncora, sem nomes. Só aparece com 5 respostas ou mais.'],
+    ['Certificado', 'Para todo aluno que fizer 6 das 8 lições âncora e entregar 6 bilhetes. Sem vagas, sem ranking. Entregue na última roda.'],
+    ['Prêmio da turma', 'Se 80% da turma fizer a lição em 6 das 8 semanas, a turma ganha uma roda especial.']
+  ];
+  const glossary = (open) => `<details class="card soft gloss" ${open ? 'open' : ''}><summary><span class="eyebrow">Glossário</span> <span class="small">o que cada termo quer dizer</span></summary>
+    <dl>${GLOSS.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></details>`;
+  function realMap(t) {
+    const n = t.names.length, cx = 200, cy = 200, R = 160;
+    const pos = t.names.map((_, i) => { const a = (i / n) * Math.PI * 2 - Math.PI / 2; return [cx + R * Math.cos(a), cy + R * Math.sin(a)]; });
+    const uniq = []; t.links.forEach(([a, b]) => { if (!uniq.some(([x, y]) => (x === a && y === b) || (x === b && y === a))) uniq.push([a, b]); });
+    const ini = (s) => s.split(' ').map((w) => w[0]).join('').slice(0, 2);
+    return `<svg viewBox="0 0 400 400" style="width:100%;display:block" role="img" aria-label="Mapa de laços da turma">
+      <g stroke="#1F1E1C" stroke-width="1.1" opacity=".45">${uniq.map(([a, b]) => `<line x1="${pos[a][0].toFixed(1)}" y1="${pos[a][1].toFixed(1)}" x2="${pos[b][0].toFixed(1)}" y2="${pos[b][1].toFixed(1)}"/>`).join('')}</g>
+      ${pos.map(([x, y], i) => { const z = degree(t, i) === 0; return `<g><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="13" fill="${z ? '#FBE3DA' : '#FBF9F5'}" stroke="${z ? '#D9482B' : '#1F1E1C'}" stroke-width="${z ? 2 : 1.2}"/><text x="${x.toFixed(1)}" y="${(y + 3.6).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="600" font-family="Inter,sans-serif" fill="#1F1E1C">${esc(ini(t.names[i]))}<title>${esc(t.names[i])}: ${degree(t, i)} ${degree(t, i) === 1 ? 'laço' : 'laços'}</title></text></g>`; }).join('')}</svg>`;
+  }
   function rodaSvg(t, symbolic) {
     const n = t.names.length, cx = 220, cy = 220, R = 180;
     if (symbolic) { /* para projetar: todo mundo ligado igual, sem dado real */
@@ -335,7 +369,7 @@
     return `<svg class="rodasvg" viewBox="0 0 440 440" role="img" aria-label="A roda da turma, sem nomes">
       <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#D8D0C2"/><g fill="none" stroke="#1F1E1C" stroke-width="1" opacity=".55">${lines}</g>${dots}</svg>`;
   }
-  const votes = {};
+  const votes = {}, revealed = {};
   function roda(t, k) {
     const lesson = D.lessons[t.lesson], nxt = D.lessons[t.next], n = t.names.length;
     const L = 'ABCD';
@@ -343,35 +377,35 @@
     const mx = Math.max(...t.votes);
     const vv = votes[t.id] || (votes[t.id] = [0, 0, 0, 0]);
     const screens = {
-      1: `<div class="split"><div><span class="eyebrow">Roda da semana · ${t.name}</span><h1>Missão: <em>ninguém sozinho</em>.</h1>
+      1: `<div class="split"><div><span class="eyebrow">Roda da semana · ${t.name} · 1 min</span><h1>Missão: <em>ninguém sozinho</em>.</h1>
             <div class="flow three">
               <div style="--i:0"><span class="eyebrow">No app</span><b>${esc(lesson.title)}</b><span>cada um escolheu sozinho, sem ninguém ver</span></div>
               <div style="--i:1"><span class="eyebrow">Na semana</span><b>${t.missions} missões</b><span>feitas ao vivo com o colega da semana</span></div>
               <div style="--i:2"><span class="eyebrow">Hoje, aqui</span><b>A revelação</b><span>cada um entrega um bilhete e descobre quem o tirou</span></div>
             </div></div>
           <div>${rodaSvg(t, true)}</div></div>`,
-      2: total >= 5 ? `<span class="eyebrow">Espelho da turma · lição âncora · ${total} de ${n} responderam · fechado na véspera · sem nomes</span><h1>${esc(lesson.title)}</h1>
+      2: total >= 5 ? `<span class="eyebrow">Espelho · 3 min · lição âncora · ${total} de ${n} responderam · sem nomes</span><h1>${esc(lesson.title)}</h1>
             <p class="big">${esc(lesson.setup)}</p>
             <div class="pbar">${lesson.options.map((o, i) => { const p = Math.round(t.votes[i] / total * 100);
               return `<span class="lab"><b>${L[i]}.</b> ${esc(o.t)}</span><span class="val">${p}%</span><div class="track"><i class="${t.votes[i] === mx ? 'hi' : ''}" style="width:${p}%"></i></div>`; }).join('')}</div>`
         : `<span class="eyebrow">Espelho da turma</span><h1>Poucas respostas esta semana.</h1>
             <p class="big">Só ${total} de ${n} fizeram a lição. Para proteger quem respondeu, o resultado não aparece com menos de 5 respostas. Vamos votar ao vivo.</p>`,
-      3: `<span class="eyebrow">Conversa · respeitando a vez de cada um · puxe também a lição de quarta: ${esc(D.lessons[t.deep].title)}</span><h1>O que vocês acham?</h1>
-            <ol class="qlist"><li style="--i:0">Como foi se aproximar do seu colega da semana? Sem dizer quem é.</li><li style="--i:1">Por que tanta gente escolhe esperar alguém agir?</li><li style="--i:2">O que alguém de fora sente quando o grupo fica em silêncio?</li></ol>`,
-      4: (() => { const live = vv.reduce((a, b) => a + b, 0), cmp = total >= 5 && live > 0;
-        return `<span class="eyebrow">Votação ao vivo · mão levantada</span><h1>E você, o que faria?</h1>
-            <p class="big">${cmp ? 'Compare: em casa ninguém via a resposta de ninguém. Aqui, todo mundo vê. Mudou alguma coisa? Por quê?' : 'Levante a mão na opção que mais parece com você. A professora conta.'}</p>
+      4: `<span class="eyebrow">Conversa · 3 min · um de cada vez · puxe também a lição de quarta: ${esc(D.lessons[t.deep].title)}</span><h1>O que vocês acham?</h1>
+            <ol class="qlist"><li style="--i:0">${total >= 5 ? 'A resposta mudou de casa para a sala? Por quê?' : 'Por que é difícil escolher na frente de todo mundo?'}</li><li style="--i:1">Como foi se aproximar do seu colega da semana? Sem dizer quem é.</li><li style="--i:2">O que alguém de fora sente quando o grupo fica em silêncio?</li></ol>`,
+      3: (() => { const live = vv.reduce((a, b) => a + b, 0), can = total >= 5, cmp = can && revealed[t.id] && live > 0;
+        return `<span class="eyebrow">Votação ao vivo · 2 min · mão levantada</span><h1>E você, o que faria?</h1>
+            <p class="big">${cmp ? 'Em casa ninguém via a resposta de ninguém. Aqui, todo mundo vê. Mudou alguma coisa?' : 'Levante a mão na opção que mais parece com você. A professora conta.'}</p>
             <div class="vote ${cmp ? 'cmpon' : ''}">${total >= 5 ? '<span></span><span></span><span class="ctl hd">na sala</span><span class="cmp hd">em casa</span>' : ''}${lesson.options.map((o, i) => `<span class="letter">${L[i]}</span><span class="opt">${esc(o.t)}</span>
               <span class="ctl"><button data-v="${i}" data-d="-1" aria-label="menos">−</button><b>${vv[i]}</b><button data-v="${i}" data-d="1" aria-label="mais">+</button></span>${total >= 5 ? `<span class="cmp">${cmp ? Math.round(t.votes[i] / total * 100) + '%' : '·'}${cmp ? `<small>na sala ${Math.round(vv[i] / live * 100)}%</small>` : ''}</span>` : ''}`).join('')}</div>
-            ${total >= 5 && !cmp ? '<p class="small" style="margin-top:2vh">Depois de contar, o resultado de casa aparece ao lado para comparar.</p>' : ''}`; })(),
-      5: `<span class="eyebrow">Bilhete · 4 minutos</span><h1>Para o seu colega da semana.</h1>
+            ${can && !cmp ? `<div class="row" style="margin-top:2.4vh;gap:14px"><button class="btn small" data-reveal ${live ? '' : 'disabled'}>Mostrar resultado de casa</button><span class="small">${live ? 'Terminou de contar? Revele para comparar.' : 'Conte todas as mãos primeiro.'}</span></div>` : ''}`; })(),
+      5: `<span class="eyebrow">Bilhete · 4 min</span><h1>Para o seu colega da semana.</h1>
             <p class="big">Quem descobriu no app já sabe para quem. Quem não abriu recebe o nome no cartão agora. Use o que você descobriu na semana, assine e dobre.</p>
             <div class="starters">${STARTERS.map((s, i) => `<div style="--i:${i}">${s}</div>`).join('')}</div>`,
-      6: `<span class="eyebrow">Entrega em mãos</span><h1>Hora da <em>revelação</em>.</h1>
+      6: `<span class="eyebrow">Entrega em mãos · 1 min</span><h1>Hora da <em>revelação</em>.</h1>
             <p class="big">Levante, procure o seu colega da semana e entregue o bilhete em mãos. Quem recebe descobre agora quem o tirou.</p>
             <div class="starters"><div style="--i:0">Olhe nos olhos.</div><div style="--i:1">Diga só: “é seu”.</div><div style="--i:2">Leia depois, se quiser.</div><div style="--i:3">Todo mundo recebe um.</div></div>`,
       7: (() => { const met = t.done >= Math.ceil(n * 0.8);
-        return `<span class="eyebrow">Semana que vem</span>${met ? `<h1>Meta batida: <em>vocês escolhem</em>.</h1>
+        return `<span class="eyebrow">Semana que vem · 1 min</span>${met ? `<h1>Meta batida: <em>vocês escolhem</em>.</h1>
             <p class="big">Mais de 80% da turma fez a lição. Qual tema vocês querem na próxima roda? Mão levantada.</p>
             <div class="starters">${THEMES.map((x, i) => `<div style="--i:${i}">${x}</div>`).join('')}</div>`
           : `<h1>${esc(nxt.title)}</h1><p class="big">A meta é 80% da turma na lição: aí vocês escolhem o tema da próxima roda.</p>`}
@@ -390,6 +424,8 @@
     root.querySelectorAll('[data-v]').forEach((el) => el.onclick = () => {
       const i = +el.dataset.v; vv[i] = Math.max(0, vv[i] + +el.dataset.d); still(); roda(t, k);
     });
+    const rv = root.querySelector('[data-reveal]');
+    if (rv) rv.onclick = () => { revealed[t.id] = true; still(); roda(t, k); };
     projKey = (e) => {
       if (e.key === 'ArrowRight' && k < 7) go(`#roda/${t.id}/${k + 1}`);
       if (e.key === 'ArrowLeft' && k > 1) go(`#roda/${t.id}/${k - 1}`);
@@ -401,7 +437,7 @@
   /* ---------- 5. Fechar a roda ---------- */
   function fechar(t) {
     const P = pairsOf(t);
-    const c = S.close[t.id] || (S.close[t.id] = { happened: 'sim', delivered: P.length, held: 0, sensitive: 'nao', forwarded: false });
+    const c = S.close[t.id] || (S.close[t.id] = { happened: 'sim', delivered: P.filter(([w, r]) => !absentOf(t).includes(w) && !absentOf(t).includes(r)).length, held: 0, sensitive: 'nao', forwarded: false });
     const seg = (key, vals) => `<div class="seg">${vals.map(([v, l]) => `<button class="${c[key] === v ? 'on' : ''}" data-seg="${key}" data-val="${v}">${l}</button>`).join('')}</div>`;
     const canSave = !(c.sensitive === 'sim' && !c.forwarded);
     root.innerHTML = `<div class="wrap">${header()}
@@ -410,7 +446,7 @@
       <p class="lead">Sem campo de texto: o conteúdo dos bilhetes e o que foi dito na roda nunca entram no sistema.</p>
       <div class="card section" style="max-width:640px">
         <div class="check"><div class="grow"><b>A roda aconteceu?</b><br>${seg('happened', [['sim', 'Sim'], ['parcial', 'Parcialmente'], ['nao', 'Não']])}</div></div>
-        <div class="check"><div class="grow"><b>Bilhetes entregues</b><div class="num"><button data-n="delivered" data-d="-1">−</button><b>${c.delivered}</b><button data-n="delivered" data-d="1">+</button></div></div>
+        <div class="check"><div class="grow"><b>Bilhetes entregues</b><br><span class="small">${P.length} pares; ${P.filter(([w, r]) => absentOf(t).includes(w) || absentOf(t).includes(r)).length} adiados por falta</span><div class="num"><button data-n="delivered" data-d="-1">−</button><b>${c.delivered}</b><button data-n="delivered" data-d="1">+</button></div></div>
           <div class="grow"><b>Retidos por conteúdo inadequado</b><div class="num"><button data-n="held" data-d="-1">−</button><b>${c.held}</b><button data-n="held" data-d="1">+</button></div>
           ${c.held ? '<p class="small" style="margin-top:6px">Converse depois, em particular, com quem escreveu.</p>' : ''}</div></div>
         <div class="check"><div class="grow"><b>Houve revelação sensível?</b><br>${seg('sensitive', [['nao', 'Não'], ['sim', 'Sim']])}
@@ -429,7 +465,7 @@
         licao: `${t.done} de ${t.names.length}`, aconteceu: c.happened, entregues: c.delivered, retidos: c.held,
         encaminhamento: c.sensitive === 'sim' ? 'sim, à orientação' : 'não houve', novos: P.filter(([w, r]) => bond(t, w, r) === 0).length, missoes: t.missions });
       S.history[t.id] = (S.history[t.id] || []).concat([P.map((p) => p.slice())]).slice(-4);
-      delete S.close[t.id]; delete S.pairs[t.id]; save(); go('#registros');
+      delete S.close[t.id]; save(); go('#registros');
     };
   }
 
