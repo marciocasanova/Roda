@@ -1,0 +1,397 @@
+/* Roda — página do professor (demonstração).
+   Tudo é fictício (turmas, alunos, números) e fica salvo só neste navegador.
+   Regras do sorteio de pontes: ver o documento "Portal do professor e sorteio de pontes". */
+(function () {
+  const D = window.RODA_DATA;
+  const KEY = 'roda-prof-v1';
+  const root = document.getElementById('prof');
+
+  /* ---------- Turmas fictícias ---------- */
+  function rng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+  const POOL = ['Bernardo', 'Clara', 'Felipe', 'Giovanna', 'Henrique', 'Isadora', 'Joaquim', 'Laura', 'Matheus', 'Nina', 'Otávio',
+    'Rafaela', 'Samuel', 'Tainá', 'Vitor', 'Yasmin', 'Antônio', 'Cecília', 'Daniel', 'Elisa', 'Gabriel', 'Helena', 'Igor', 'Lara',
+    'Murilo', 'Natália', 'Rodrigo', 'Sara', 'Vinícius', 'Melissa'];
+  function makeClass(seed, size, nLinks, loners) {
+    const r = rng(seed), names = POOL.slice().sort(() => r() - 0.5).slice(0, size);
+    const links = [];
+    while (links.length < nLinks) {
+      const a = Math.floor(r() * size), b = Math.floor(r() * size);
+      if (a === b || loners.includes(a) || loners.includes(b)) continue;
+      if (links.some(([x, y]) => (x === a && y === b) || (x === b && y === a))) continue;
+      links.push([a, b]);
+    }
+    return { names, links };
+  }
+  const c8a = makeClass(7, 26, 30, [4, 17]);
+  const c7c = makeClass(21, 22, 16, [2, 9, 15]);
+  const CLASSES = [
+    { id: '8B', name: '8º B', names: D.classmates.map((c) => c.name), links: D.seedLinks, when: 'Quinta, 10h10', slot: 'Aula de Português',
+      done: 19, lesson: 0, votes: [6, 8, 3, 2], next: 3, goal: D.missionGoal },
+    { id: '8A', name: '8º A', names: c8a.names, links: c8a.links, when: 'Quinta, 13h30', slot: 'Aula de Português',
+      done: 14, lesson: 0, votes: [4, 6, 2, 2], next: 3, goal: 52 },
+    { id: '7C', name: '7º C', names: c7c.names, links: c7c.links, when: 'Sexta, 7h30', slot: 'Tutoria',
+      done: 4, lesson: 0, votes: [1, 2, 1, 0], next: 3, goal: 44 }
+  ];
+  const byId = (id) => CLASSES.find((c) => c.id === id);
+  const THEME = 'Quem fica de fora';
+  const STARTERS = ['Uma coisa que eu admiro em você é…', 'Lembro quando você…', 'Queria te dizer que…', 'Você deixa a turma melhor quando…'];
+  const ORIENT = 'Carla Mendes, orientadora educacional · sala 12 · ramal 204';
+
+  /* ---------- Estado ---------- */
+  function fresh() {
+    return { logged: false, absent: {}, blocked: { '8B': [[3, 5]] }, history: {}, pairs: {}, registros: [], close: {} };
+  }
+  let S;
+  try { S = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { S = fresh(); }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  /* ---------- Mapa de laços ---------- */
+  function bond(t, a, b) { return t.links.filter(([x, y]) => (x === a && y === b) || (x === b && y === a)).length; }
+  function degree(t, i) { const s = new Set(); t.links.forEach(([x, y]) => { if (x === i) s.add(y); if (y === i) s.add(x); }); return s.size; }
+  const absentOf = (t) => S.absent[t.id] || [];
+  const present = (t) => t.names.map((_, i) => i).filter((i) => !absentOf(t).includes(i));
+  const isBlocked = (t, a, b) => (S.blocked[t.id] || []).some(([x, y]) => (x === a && y === b) || (x === b && y === a));
+  const recentSet = (t) => new Set((S.history[t.id] || []).slice(-4).flat().map(([w, r]) => w + '>' + r));
+
+  /* Sorteio: cada presente escreve 1 e recebe 1; começa por quem tem menos conexões;
+     prefere laço zero; no empate, quem escreve é mais conectado; sem repetir 4 rodas; sem mão dupla. */
+  function suggest(t) {
+    const P = present(t);
+    if (P.length < 2) return [];
+    const recent = recentSet(t);
+    let best = null;
+    for (const strict of [true, false]) {
+      for (let k = 0; k < 400; k++) {
+        const order = P.slice().sort(() => Math.random() - 0.5).sort((a, b) => degree(t, a) - degree(t, b));
+        const used = new Set(), sendsTo = {}, pairs = [];
+        let ok = true, novel = 0;
+        for (const r of order) {
+          const cands = P.filter((w) => w !== r && !used.has(w) && !isBlocked(t, w, r) &&
+            (!strict || (!recent.has(w + '>' + r) && sendsTo[r] !== w)));
+          if (!cands.length) { ok = false; break; }
+          let pick = null, top = -Infinity;
+          cands.forEach((w) => {
+            const b = bond(t, w, r);
+            const sc = (b === 0 ? 100 : -10 * b) + degree(t, w) + Math.random() * 3;
+            if (sc > top) { top = sc; pick = w; }
+          });
+          used.add(pick); sendsTo[pick] = r; pairs.push([pick, r]);
+          if (bond(t, pick, r) === 0) novel++;
+        }
+        if (ok && (!best || novel > best.novel)) best = { pairs, novel };
+      }
+      if (best) break;
+    }
+    return best ? best.pairs.sort((a, b) => t.names[a[0]].localeCompare(t.names[b[0]])) : [];
+  }
+  function pairsOf(t) {
+    if (!S.pairs[t.id]) { S.pairs[t.id] = suggest(t); save(); }
+    return S.pairs[t.id];
+  }
+  const noSpont = (t) => t.names.filter((_, i) => degree(t, i) === 0).length;
+
+  /* ---------- Navegação ---------- */
+  function go(h) { location.hash = h; }
+  window.addEventListener('hashchange', render);
+  let projKey = null;
+
+  function header() {
+    return `<div class="top no-print">
+      <div class="brand"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="4.5" r="1.8" fill="currentColor"/><circle cx="18.5" cy="15.8" r="1.8" fill="currentColor"/><circle cx="5.5" cy="15.8" r="1.8" fill="currentColor"/></svg>
+        Roda <small>Professor</small></div>
+      <div class="row"><span class="demo">Demonstração · dados fictícios</span>
+        <button class="btn light small" data-act="logout">Sair</button></div>
+    </div>`;
+  }
+
+  function render() {
+    if (projKey) { document.removeEventListener('keydown', projKey); projKey = null; }
+    const h = (location.hash || '#').slice(1).split('/');
+    if (!S.logged) return login();
+    const t = byId(h[1]);
+    if (h[0] === 'preparar' && t) return preparar(t);
+    if (h[0] === 'roda' && t) return roda(t, Math.min(6, Math.max(1, +h[2] || 1)));
+    if (h[0] === 'fechar' && t) return fechar(t);
+    if (h[0] === 'registros') return registros();
+    return turmas();
+  }
+
+  root.addEventListener('click', (e) => {
+    const el = e.target.closest('[data-act]');
+    if (!el) return;
+    const a = el.dataset.act;
+    if (a === 'login') { S.logged = true; save(); go('#turmas'); render(); }
+    if (a === 'logout') { S.logged = false; save(); go('#'); render(); }
+    if (a === 'reset') { localStorage.removeItem(KEY); S = fresh(); save(); S.logged = true; go('#turmas'); render(); }
+  });
+
+  /* ---------- 1. Entrar ---------- */
+  function login() {
+    root.innerHTML = `<div class="login"><div class="card">
+      <span class="eyebrow">Roda · Professor</span>
+      <h1 class="title">Bem-vinda de volta.</h1>
+      <p class="small" style="margin-top:8px">Acesso criado pela escola. Nesta demonstração, qualquer senha entra.</p>
+      <label class="field"><span>E-mail institucional</span><input type="email" value="renata.souza@colegio-demo.edu.br" autocomplete="off"></label>
+      <label class="field"><span>Senha</span><input type="password" value="demonstracao"></label>
+      <button class="btn full" style="margin-top:22px" data-act="login">Entrar</button>
+      <p class="small" style="margin-top:16px">Professora Renata Souza · Língua Portuguesa e tutoria · Colégio Demonstração</p>
+    </div></div>`;
+  }
+
+  /* ---------- 2. Minhas turmas ---------- */
+  function turmas() {
+    const cards = CLASSES.map((t) => {
+      const n = t.names.length, pct = Math.round((t.done / n) * 100), ns = noSpont(t);
+      const ready = t.done >= 5;
+      return `<div class="card">
+        <div class="row between"><h3>${t.name}</h3><span class="small">${n} alunos</span></div>
+        <div style="margin-top:12px">
+          <div class="kv"><span class="muted">Próxima roda</span><b>${t.when}</b></div>
+          <div class="kv"><span class="muted">Onde</span><b>${t.slot}</b></div>
+          <div class="kv" style="display:block"><div class="row between"><span class="muted">Lição da semana</span><b>${t.done} de ${n} (${pct}%)</b></div>
+            <div class="bar"><i style="width:${pct}%"></i></div>
+            <p class="small" style="margin-top:6px">${ready ? 'O espelho da turma está pronto.' : 'Poucas respostas: o espelho fica escondido e a roda usa a votação ao vivo.'}</p></div>
+          <div class="kv"><span class="muted">Sem ponte espontânea neste mês</span><b>${ns} ${ns === 1 ? 'aluno' : 'alunos'}</b></div>
+        </div>
+        <a class="btn full" style="margin-top:14px" href="#preparar/${t.id}">Preparar roda</a>
+      </div>`;
+    }).join('');
+    root.innerHTML = `<div class="wrap">${header()}
+      <span class="eyebrow">Minhas turmas</span>
+      <h1 class="title">Boa semana, Renata.</h1>
+      <p class="lead">Tema desta semana em todas as turmas: <em>${THEME}</em>. Cada roda leva 15 minutos.</p>
+      <div class="grid section">${cards}</div>
+      <div class="section row between">
+        <p class="small">Os nomes de quem está sem ponte espontânea ficam só com a orientação, nunca nesta tela.</p>
+        <div class="row"><a class="link" href="#registros">Registros das rodas (${S.registros.length})</a>
+          <button class="link" data-act="reset">Reiniciar demonstração</button></div>
+      </div>
+    </div>`;
+  }
+
+  /* ---------- 3. Preparar a roda ---------- */
+  let selRow = null, prepMsg = '';
+  function preparar(t) {
+    const P = pairsOf(t), names = t.names, abs = absentOf(t);
+    const novel = P.filter(([w, r]) => bond(t, w, r) === 0).length;
+    const lesson = D.lessons[t.lesson];
+    const blocked = S.blocked[t.id] || [];
+    const opts = names.map((n, i) => `<option value="${i}">${esc(n)}</option>`).join('');
+    root.innerHTML = `<div class="wrap">${header()}
+      <div class="no-print">
+      <a class="link" href="#turmas">← Minhas turmas</a>
+      <div class="row between" style="margin-top:14px;flex-wrap:wrap">
+        <div><span class="eyebrow">Preparar roda · ${t.name} · ${t.when}</span><h1 class="title">${THEME}</h1></div>
+        <a class="btn accent" href="#roda/${t.id}/1">Começar a roda</a>
+      </div>
+      <div class="steps"><span class="step on">1 · Roteiro</span><span class="step on">2 · Presença</span><span class="step on">3 · Pares da ponte</span><span class="step">4 · Roda</span><span class="step">5 · Fechar</span></div>
+
+      <div class="cols section">
+        <div class="card">
+          <span class="eyebrow">Roteiro (15 min)</span>
+          <ol class="script">
+            <li><b>Abertura (2 min).</b> Mostre a missão da turma e o progresso.</li>
+            <li><b>Espelho (5 min).</b> Projete o resultado de “${esc(lesson.title)}”. Pergunte por que tanta gente escolheu cada opção.</li>
+            <li><b>Conversa (3 min).</b> Use as perguntas da tela. Deixe a turma falar mais que você.</li>
+            <li><b>Ponte escrita (4 min).</b> Entregue os cartões. Recolha num envelope, dê uma olhada e devolva dobrados.</li>
+            <li><b>Próxima missão (1 min).</b> Lance o tema da semana seguinte.</li>
+          </ol>
+          <p class="small" style="margin-top:12px"><b>Habilidade BNCC:</b> EF69LP15, discussão oral respeitando turnos de fala. <b>Tema transversal:</b> prevenção de violência e bullying (LDB, arts. 12 e 26).</p>
+          <div class="card soft" style="margin-top:14px">
+            <span class="eyebrow">Não faça</span>
+            <ul class="plain"><li>Perguntar quem escolheu cada opção.</li><li>Dar sermão ou dizer qual era a resposta certa.</li><li>Citar casos reais da turma pelo nome.</li></ul>
+          </div>
+          <div class="card accent" style="margin-top:12px">
+            <span class="eyebrow">Se alguém contar algo grave</span>
+            <p class="small" style="margin-top:6px;color:var(--ink)">Agradeça, não aprofunde na frente da turma, e encaminhe hoje mesmo à orientação: ${ORIENT}.</p>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <div class="row between"><span class="eyebrow">Presença</span><span class="small">${names.length - abs.length} presentes · toque para marcar falta</span></div>
+            <div class="chips">${names.map((n, i) => `<span class="chip ${abs.includes(i) ? 'off' : ''}" data-abs="${i}">${esc(n)}</span>`).join('')}</div>
+          </div>
+
+          <div class="card" style="margin-top:16px">
+            <div class="row between"><span class="eyebrow">Pares sugeridos para criar laços novos</span>
+              <button class="btn light small" data-p="redo">Sortear de novo</button></div>
+            <p class="small" style="margin-top:6px">${novel} de ${P.length} pares ainda não tinham laço. Para trocar, toque em uma linha e depois em outra.</p>
+            ${prepMsg ? `<p class="small" style="margin-top:6px;color:var(--accent)">${prepMsg}</p>` : ''}
+            <table class="pairs">${P.map(([w, r], k) => `<tr data-row="${k}" class="${selRow === k ? 'sel' : ''}"><td>${esc(names[w])}</td><td class="arrow">→</td><td>${esc(names[r])}${bond(t, w, r) === 0 ? '<span class="tag">laço novo</span>' : ''}</td></tr>`).join('')}</table>
+            <button class="btn full" style="margin-top:14px" data-p="print">Imprimir cartões (${P.length})</button>
+            <p class="small" style="margin-top:8px">A lista de pares nunca é projetada. Ela fica com você, no papel.</p>
+          </div>
+
+          <div class="card soft" style="margin-top:16px">
+            <span class="eyebrow">Não parear (confidencial)</span>
+            <p class="small" style="margin-top:6px">Para conflitos em andamento. Visível só para você e a orientação.</p>
+            ${blocked.map(([a, b], k) => `<div class="kv"><span>${esc(names[a])} e ${esc(names[b])}</span><button class="link" data-unblock="${k}">remover</button></div>`).join('') || '<p class="small" style="margin-top:8px">Nenhum par bloqueado.</p>'}
+            <div class="row" style="margin-top:10px;flex-wrap:wrap">
+              <select id="bA" class="grow" style="min-height:38px;border-radius:10px;border:1px solid var(--line);background:#fff;padding:0 8px">${opts}</select>
+              <select id="bB" class="grow" style="min-height:38px;border-radius:10px;border:1px solid var(--line);background:#fff;padding:0 8px">${opts}</select>
+              <button class="btn light small" data-p="block">Bloquear</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      </div>
+      <div class="print-only"><div class="cards">${P.map(([w, r], k) => `<div class="pcard">
+        <div><div class="from">Ponte escrita · ${t.name} · ${THEME}</div><div class="to">Para ${esc(names[r])}</div></div>
+        <div class="start">${STARTERS[k % STARTERS.length]}</div>
+        <div class="lines"></div><div class="lines"></div>
+        <div class="from">De: ${esc(names[w])} (assine)</div></div>`).join('')}</div></div>
+    </div>`;
+
+    root.querySelectorAll('[data-abs]').forEach((el) => el.onclick = () => {
+      const i = +el.dataset.abs, a = absentOf(t);
+      S.absent[t.id] = a.includes(i) ? a.filter((x) => x !== i) : a.concat(i);
+      S.pairs[t.id] = suggest(t); selRow = null; prepMsg = ''; save(); preparar(t);
+    });
+    root.querySelectorAll('[data-row]').forEach((el) => el.onclick = () => {
+      const k = +el.dataset.row;
+      if (selRow === null) { selRow = k; prepMsg = ''; return preparar(t); }
+      if (selRow === k) { selRow = null; return preparar(t); }
+      const p = P[selRow], q = P[k];
+      if (p[0] === q[1] || q[0] === p[1]) { prepMsg = 'Essa troca faria alguém escrever para si mesmo.'; selRow = null; return preparar(t); }
+      const tmp = p[1]; p[1] = q[1]; q[1] = tmp;
+      selRow = null; prepMsg = 'Troca feita.'; save(); preparar(t);
+    });
+    root.querySelectorAll('[data-unblock]').forEach((el) => el.onclick = () => {
+      S.blocked[t.id].splice(+el.dataset.unblock, 1); S.pairs[t.id] = suggest(t); save(); preparar(t);
+    });
+    root.querySelectorAll('[data-p]').forEach((el) => el.onclick = () => {
+      const a = el.dataset.p;
+      if (a === 'redo') { S.pairs[t.id] = suggest(t); selRow = null; prepMsg = ''; save(); preparar(t); }
+      if (a === 'print') window.print();
+      if (a === 'block') {
+        const x = +document.getElementById('bA').value, y = +document.getElementById('bB').value;
+        if (x === y) return;
+        S.blocked[t.id] = (S.blocked[t.id] || []).concat([[x, y]]);
+        S.pairs[t.id] = suggest(t); prepMsg = 'Par bloqueado. Os pares foram sorteados de novo.'; save(); preparar(t);
+      }
+    });
+  }
+
+  /* ---------- 4. Modo roda (projeção) ---------- */
+  function rodaSvg(t) {
+    const n = t.names.length, cx = 220, cy = 220, R = 180;
+    const pos = t.names.map((_, i) => { const a = (i / n) * Math.PI * 2 - Math.PI / 2; return [cx + R * Math.cos(a), cy + R * Math.sin(a)]; });
+    const lines = t.links.map(([a, b]) => { const p = pos[a], q = pos[b], mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2;
+      return `<path d="M${p[0].toFixed(1)} ${p[1].toFixed(1)}Q${(cx + (mx - cx) * .3).toFixed(1)} ${(cy + (my - cy) * .3).toFixed(1)} ${q[0].toFixed(1)} ${q[1].toFixed(1)}"/>`; }).join('');
+    const dots = pos.map(([x, y]) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9" fill="#FBF9F5" stroke="#1F1E1C" stroke-width="1.2"/>`).join('');
+    return `<svg class="rodasvg" viewBox="0 0 440 440" role="img" aria-label="A roda da turma, sem nomes">
+      <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#D8D0C2"/><g fill="none" stroke="#1F1E1C" stroke-width="1" opacity=".55">${lines}</g>${dots}</svg>`;
+  }
+  const votes = {};
+  function roda(t, k) {
+    const lesson = D.lessons[t.lesson], nxt = D.lessons[t.next], n = t.names.length;
+    const L = 'ABCD';
+    const total = t.votes.reduce((a, b) => a + b, 0);
+    const mx = Math.max(...t.votes);
+    const vv = votes[t.id] || (votes[t.id] = [0, 0, 0, 0]);
+    const screens = {
+      1: `<div class="split"><div><span class="eyebrow">Roda da semana · ${t.name}</span><h1>Missão: <em>ninguém sozinho</em>.</h1>
+            <p class="big">Esta semana a turma criou ${t.links.length} pontes. Faltam ${Math.max(0, t.goal - t.links.length)} para fechar a roda.</p>
+            <div class="pbar"><span class="lab">Pontes da turma</span><span class="val">${t.links.length} de ${t.goal}</span>
+              <div class="track"><i style="width:${Math.min(100, Math.round(t.links.length / t.goal * 100))}%"></i></div></div></div>
+          <div>${rodaSvg(t)}</div></div>`,
+      2: total >= 5 ? `<span class="eyebrow">Espelho da turma · ${total} de ${n} responderam · sem nomes</span><h1>${esc(lesson.title)}</h1>
+            <p class="big">${esc(lesson.setup)}</p>
+            <div class="pbar">${lesson.options.map((o, i) => { const p = Math.round(t.votes[i] / total * 100);
+              return `<span class="lab"><b>${L[i]}.</b> ${esc(o.t)}</span><span class="val">${p}%</span><div class="track"><i class="${t.votes[i] === mx ? 'hi' : ''}" style="width:${p}%"></i></div>`; }).join('')}</div>`
+        : `<span class="eyebrow">Espelho da turma</span><h1>Poucas respostas esta semana.</h1>
+            <p class="big">Só ${total} de ${n} fizeram a lição. Para proteger quem respondeu, o resultado não aparece com menos de 5 respostas. Vamos votar ao vivo.</p>`,
+      3: `<span class="eyebrow">Conversa · respeitando a vez de cada um</span><h1>O que vocês acham?</h1>
+            <ol class="qlist"><li>Por que tanta gente escolhe esperar alguém agir?</li><li>O que torna difícil ser a primeira pessoa a abrir espaço?</li><li>O que alguém de fora sente quando o grupo fica em silêncio?</li></ol>`,
+      4: `<span class="eyebrow">Votação ao vivo · mão levantada</span><h1>E você, o que faria?</h1>
+            <p class="big">Levante a mão na opção que mais parece com você. A professora conta.</p>
+            <div class="vote">${lesson.options.map((o, i) => `<span class="letter">${L[i]}</span><span class="opt">${esc(o.t)}</span>
+              <span class="ctl"><button data-v="${i}" data-d="-1" aria-label="menos">−</button><b>${vv[i]}</b><button data-v="${i}" data-d="1" aria-label="mais">+</button></span>`).join('')}</div>`,
+      5: `<span class="eyebrow">Ponte escrita · 4 minutos</span><h1>Hora da ponte.</h1>
+            <p class="big">Cada um pega o seu cartão. Escreva algo verdadeiro, assine e dobre. A professora entrega depois.</p>
+            <div class="starters">${STARTERS.map((s) => `<div>${s}</div>`).join('')}</div>`,
+      6: `<span class="eyebrow">Semana que vem</span><h1>${esc(nxt.title)}</h1>
+            <p class="big">No app, até quarta: uma lição de ${nxt.min} minutos e uma ponte por dia. Na próxima roda, a gente conversa sobre o que a turma escolheu.</p>`
+    };
+    root.innerHTML = `<div class="proj">
+      <div class="proj-main"><div class="proj-inner">${screens[k]}</div></div>
+      <div class="proj-bar">
+        <a class="btn light small" href="#preparar/${t.id}">Sair</a>
+        <div class="dots">${[1, 2, 3, 4, 5, 6].map((i) => `<i class="${i === k ? 'on' : ''}"></i>`).join('')}</div>
+        <div class="row">
+          ${k > 1 ? `<a class="btn light small" href="#roda/${t.id}/${k - 1}">Anterior</a>` : ''}
+          ${k < 6 ? `<a class="btn small" href="#roda/${t.id}/${k + 1}">Próxima</a>` : `<a class="btn accent small" href="#fechar/${t.id}">Fechar a roda</a>`}
+        </div>
+      </div></div>`;
+    root.querySelectorAll('[data-v]').forEach((el) => el.onclick = () => {
+      const i = +el.dataset.v; vv[i] = Math.max(0, vv[i] + +el.dataset.d); roda(t, k);
+    });
+    projKey = (e) => {
+      if (e.key === 'ArrowRight' && k < 6) go(`#roda/${t.id}/${k + 1}`);
+      if (e.key === 'ArrowLeft' && k > 1) go(`#roda/${t.id}/${k - 1}`);
+      if (e.key === 'Escape') go(`#preparar/${t.id}`);
+    };
+    document.addEventListener('keydown', projKey);
+  }
+
+  /* ---------- 5. Fechar a roda ---------- */
+  function fechar(t) {
+    const P = pairsOf(t);
+    const c = S.close[t.id] || (S.close[t.id] = { happened: 'sim', delivered: P.length, held: 0, sensitive: 'nao', forwarded: false });
+    const seg = (key, vals) => `<div class="seg">${vals.map(([v, l]) => `<button class="${c[key] === v ? 'on' : ''}" data-seg="${key}" data-val="${v}">${l}</button>`).join('')}</div>`;
+    const canSave = !(c.sensitive === 'sim' && !c.forwarded);
+    root.innerHTML = `<div class="wrap">${header()}
+      <a class="link" href="#roda/${t.id}/6">← Voltar à roda</a>
+      <span class="eyebrow" style="margin-top:14px">Fechar roda · ${t.name}</span><h1 class="title">Leva 1 minuto.</h1>
+      <p class="lead">Sem campo de texto: o conteúdo dos bilhetes e o que foi dito na roda nunca entram no sistema.</p>
+      <div class="card section" style="max-width:640px">
+        <div class="check"><div class="grow"><b>A roda aconteceu?</b><br>${seg('happened', [['sim', 'Sim'], ['parcial', 'Parcialmente'], ['nao', 'Não']])}</div></div>
+        <div class="check"><div class="grow"><b>Bilhetes entregues</b><div class="num"><button data-n="delivered" data-d="-1">−</button><b>${c.delivered}</b><button data-n="delivered" data-d="1">+</button></div></div>
+          <div class="grow"><b>Retidos por conteúdo inadequado</b><div class="num"><button data-n="held" data-d="-1">−</button><b>${c.held}</b><button data-n="held" data-d="1">+</button></div>
+          ${c.held ? '<p class="small" style="margin-top:6px">Converse depois, em particular, com quem escreveu.</p>' : ''}</div></div>
+        <div class="check"><div class="grow"><b>Houve revelação sensível?</b><br>${seg('sensitive', [['nao', 'Não'], ['sim', 'Sim']])}
+          ${c.sensitive === 'sim' ? `<div class="card accent" style="margin-top:12px"><p class="small" style="color:var(--ink)">Encaminhe hoje: ${ORIENT}. Não registre detalhes aqui.</p>
+            <label class="row" style="margin-top:10px;font-size:14px;font-weight:600"><input type="checkbox" id="fw" ${c.forwarded ? 'checked' : ''}> Encaminhado à orientação</label></div>` : ''}</div></div>
+        <button class="btn full" style="margin-top:16px" data-save ${canSave ? '' : 'disabled'}>Gerar registro da roda</button>
+      </div>
+    </div>`;
+    root.querySelectorAll('[data-seg]').forEach((el) => el.onclick = () => { c[el.dataset.seg] = el.dataset.val; save(); fechar(t); });
+    root.querySelectorAll('[data-n]').forEach((el) => el.onclick = () => { const k = el.dataset.n; c[k] = Math.max(0, c[k] + +el.dataset.d); save(); fechar(t); });
+    const fw = document.getElementById('fw');
+    if (fw) fw.onchange = () => { c.forwarded = fw.checked; save(); fechar(t); };
+    root.querySelector('[data-save]').onclick = () => {
+      const d = new Date();
+      S.registros.unshift({ turma: t.name, data: d.toLocaleDateString('pt-BR'), tema: THEME, presentes: present(t).length, total: t.names.length,
+        licao: `${t.done} de ${t.names.length}`, aconteceu: c.happened, entregues: c.delivered, retidos: c.held,
+        encaminhamento: c.sensitive === 'sim' ? 'sim, à orientação' : 'não houve', novos: P.filter(([w, r]) => bond(t, w, r) === 0).length });
+      S.history[t.id] = (S.history[t.id] || []).concat([P.map((p) => p.slice())]).slice(-4);
+      delete S.close[t.id]; delete S.pairs[t.id]; save(); go('#registros');
+    };
+  }
+
+  /* ---------- Registros ---------- */
+  function registros() {
+    const lab = { sim: 'sim', parcial: 'parcialmente', nao: 'não' };
+    root.innerHTML = `<div class="wrap">${header()}
+      <a class="link" href="#turmas">← Minhas turmas</a>
+      <span class="eyebrow" style="margin-top:14px">Registros das rodas</span><h1 class="title">O que a turma fez, sem expor ninguém.</h1>
+      <p class="lead">Exportável para a coordenação como evidência das ações de prevenção de violência e bullying (LDB, arts. 12 e 26; Lei 13.185/2015) e do trabalho com a habilidade EF69LP15.</p>
+      <div class="grid section">${S.registros.map((r) => `<div class="card log">
+        <div class="row between"><h3>${r.turma}</h3><span class="small">${r.data}</span></div>
+        <div style="margin-top:10px">
+          <div class="kv"><span class="muted">Tema</span><b>${r.tema}</b></div>
+          <div class="kv"><span class="muted">Roda aconteceu</span><b>${lab[r.aconteceu]}</b></div>
+          <div class="kv"><span class="muted">Presentes</span><b>${r.presentes} de ${r.total}</b></div>
+          <div class="kv"><span class="muted">Lição em casa</span><b>${r.licao}</b></div>
+          <div class="kv"><span class="muted">Bilhetes entregues / retidos</span><b>${r.entregues} / ${r.retidos}</b></div>
+          <div class="kv"><span class="muted">Laços novos sugeridos</span><b>${r.novos}</b></div>
+          <div class="kv"><span class="muted">Encaminhamento</span><b>${r.encaminhamento}</b></div>
+          <div class="kv"><span class="muted">Habilidade BNCC</span><b>EF69LP15</b></div>
+        </div></div>`).join('') || '<p class="small">Nenhuma roda fechada ainda. Prepare e conduza uma roda para ver o registro aqui.</p>'}</div>
+    </div>`;
+  }
+
+  render();
+})();

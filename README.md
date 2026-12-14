@@ -8,3 +8,4 @@ O conteúdo das lições é provisório e deve ser revisado por especialista ant
 
 - App instalável (iPhone e Android): abrir o link do GitHub Pages e "Adicionar à Tela de Início".
 - APK Android: aba Releases.
+- Página do professor (abrir no computador): `professor.html`. Turmas, preparo da roda semanal, pares da ponte escrita e modo de projeção. Dados fictícios, salvos só no navegador.
