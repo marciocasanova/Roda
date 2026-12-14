@@ -270,3 +270,21 @@ em{font-family:var(--serif);font-style:italic;font-weight:400}
 .accent-tag{display:table;margin-bottom:6px;background:var(--accent-soft);border-color:#EBC3B5;color:#9A3A22;font-size:11px;padding:3px 9px}
 .msg-sub{display:block;font-size:11.5px;color:var(--ink2);font-weight:400;margin-top:2px}
 .msg .grow{text-align:left}
+
+/* calendário da turma */
+.calweek.now{border-color:var(--ink)}
+.calweek.next{background:var(--surface)}
+.calrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:11px 0;border-top:1px solid var(--line);animation:rise .6s var(--ease) backwards;animation-delay:calc(var(--d) * 70ms + 250ms)}
+.calday{flex:none;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;border:1px solid var(--line);background:var(--card)}
+.calrow.done .calday{background:var(--ink);color:#fff;border-color:var(--ink)}
+.calrow.lock .calday,.calday.lockd{background:transparent;border-style:dashed;color:var(--ink3)}
+.calrow.lock .caltitle{color:var(--ink3)}
+.caltitle{font-family:var(--serif);font-size:18px;line-height:1.25}
+.calst{flex:none;font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;border:1px solid var(--line);color:var(--ink2)}
+.calrow.open .calst{background:var(--ink);color:#fff;border-color:var(--ink)}
+.calrow.rev .calst{border-color:var(--ink)}
+.calrow:active{transform:scale(.98)}
+.certbar{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-top:6px}
+.certbar i{height:8px;border-radius:4px;background:rgba(255,255,255,.16);position:relative}
+.certbar i.on{background:var(--accent)}
+.certbar i.need::after{content:"";position:absolute;right:-3px;top:-4px;bottom:-4px;width:2px;background:#fff;border-radius:1px}

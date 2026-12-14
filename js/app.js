@@ -20,7 +20,16 @@
   const links = () => D.seedLinks.concat(S.extra.map((x) => [D.me, x.to]));
   const count = () => D.seedLinks.length + S.extra.length;
   const pct = () => Math.min(100, Math.round((count() / D.missionGoal) * 100));
-  const nextLesson = () => D.lessons.find((l) => !S.done.includes(l.id)) || D.lessons[0];
+  /* Calendário da turma: todo mundo na mesma página. Hoje (na demo) é terça da semana 3; a roda é quinta. */
+  const lid = (id) => D.lessons.find((l) => l.id === id);
+  const WEEKS = [
+    { n: 2, st: 'past', tema: 'Nervoso e respiração', roda: 'Roda feita quinta, 10/12', items: [{ id: 'l-eu-1', d: 'Seg', k: 'anchor' }, { id: 'l-controle-1', d: 'Qua', k: 'deep' }] },
+    { n: 3, st: 'now', tema: 'Quem fica de fora', roda: 'Roda quinta, 10h10 · espelho fecha quarta, 22h', items: [{ id: 'l-outro-1', d: 'Seg', k: 'anchor', open: true }, { id: 'l-escolhas-1', d: 'Qua', k: 'deep', opens: 'Abre amanhã' }] },
+    { n: 4, st: 'next', tema: 'Conflito e reparação', roda: 'Roda quinta, 24/12', items: [{ id: 'l-lacos-1', d: 'Seg', k: 'anchor', opens: 'Abre segunda' }, { t: 'Desculpa que não é desculpa', d: 'Qua', k: 'deep', opens: 'Abre quarta' }] }
+  ];
+  const LATER = ['Telas e pausa', 'Quando o grupo vira contra alguém', 'Quem eu sou no grupo', 'Fechar o ciclo'];
+  const NOW = WEEKS[1], ANCHOR = NOW.items[0].id;
+  const nextLesson = () => { const it = NOW.items.find((x) => x.open && !S.done.includes(x.id)); return it ? lid(it.id) : null; };
   const trailOf = (id) => D.trails.find((t) => t.id === id);
   const nm = (c) => (['Maria', 'Ana', 'Pedro', 'João'].includes(c.name.split(' ')[0]) ? c.name : c.name.split(' ')[0]);
   const I = A.icon;
@@ -33,7 +42,7 @@
   ];
   const MISS_TURMA = 38;
   const LESSON_GOAL = Math.ceil(C.length * 0.8);
-  const lessonCount = () => 19 + (S.done.length ? 1 : 0);
+  const lessonCount = () => 19 + (S.done.includes(ANCHOR) ? 1 : 0);
   const fill = (t, c) => t.split('{n}').join(nm(c));
 
 
@@ -236,7 +245,7 @@
 
   Screens.home = {
     html: () => {
-      const n = count(), l = nextLesson(), tr = trailOf(l.trail);
+      const n = count(), l = nextLesson(), tr = l ? trailOf(l.trail) : null, anc = lid(ANCHOR);
       const sent = S.bridgeToday != null ? C[S.bridgeToday] : null;
       const days = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'];
       return `<div class="topbar rise" style="--d:0">
@@ -265,10 +274,10 @@
         </div>
         <div class="section rise" style="--d:4"><span class="eyebrow">Para hoje</span>
           <div class="col" style="gap:10px">
-            <button class="card tap" style="padding:0;overflow:hidden" data-go="lesson" data-p='{"id":"${l.id}"}'>
+            ${l ? `<button class="card tap" style="padding:0;overflow:hidden" data-go="lesson" data-p='{"id":"${l.id}"}'>
               <div style="border-bottom:1px solid var(--line)">${A.scene(l.scene)}</div>
-              <div class="row" style="padding:14px 16px 16px"><span class="grow"><span class="small">Lição · ${l.min} min · ${tr.name}</span><br><span style="font-family:var(--serif);font-size:21px;line-height:1.2">${l.title}</span></span><span class="chev">${I('arrow', 16)}</span></div>
-            </button>
+              <div class="row" style="padding:14px 16px 16px"><span class="grow"><span class="small">Lição da semana · ${l.min} min · vai para a roda de quinta</span><br><span style="font-family:var(--serif);font-size:21px;line-height:1.2">${l.title}</span></span><span class="chev">${I('arrow', 16)}</span></div>
+            </button>` : `<button class="card soft tap row" data-act="toTrilhas"><span class="av" style="width:40px;height:40px;background:var(--surface)">${I('check', 18)}</span><span class="grow"><span class="h3">Você está em dia com a turma</span><br><span class="small">A próxima lição abre quarta, para todo mundo junto.</span></span><span class="chev">${I('arrow', 16)}</span></button>`}
             ${sent ? `<button class="card soft tap row" data-go="ponte">${A.avatar(sent, 40)}<span class="grow"><span class="h3">Ponte enviada para ${nm(sent)}</span><br><span class="small">Chega às 17h. Amanhã tem outra.</span></span><span class="chev">${I('check', 16)}</span></button>`
               : `<button class="card tap row" data-go="ponte"><span class="av" style="width:40px;height:40px;background:var(--accent-soft)">${I('pontes', 20)}</span><span class="grow"><span class="h3">Sua ponte do dia</span><br><span class="small">O sorteio já escolheu um colega.</span></span><span class="chev">${I('arrow', 16)}</span></button>`}
             ${(() => { const col = S.colega != null ? C[S.colega] : null, nx = MISSOES.findIndex((m, i) => !S.missoes.includes(i));
@@ -279,7 +288,7 @@
         <div class="section rise" style="--d:5"><span class="eyebrow">Na sala</span>
           <div class="card">
             <div class="row between"><span class="h3">Roda de quinta</span><span class="small">Português · 15 min</span></div>
-            <p class="small" style="margin-top:6px">A conversa continua com a lição desta semana: <b style="color:var(--ink)">${l.title}</b>. A turma vê só o total das escolhas.</p>
+            <p class="small" style="margin-top:6px">A conversa continua com a lição desta semana: <b style="color:var(--ink)">${anc.title}</b>. A turma vê só o total das escolhas.</p>
             <div class="row" style="margin-top:14px;gap:12px;padding-top:12px;border-top:1px solid var(--line)">
               <span class="av" style="width:40px;height:40px;background:var(--accent-soft)">${I('pontes', 18)}</span>
               <span class="grow"><span class="small">Da última roda</span><br><span class="h3">Todo mundo recebeu um bilhete em mãos</span><br><span class="small">Do colega da semana. Bilhete é papel: o que foi escrito não entra no app.</span></span>
@@ -303,38 +312,61 @@
       countUp(el.querySelector('[data-count]'), count(), 1500, 400);
       later(() => { const b = el.querySelector('[data-w]'); if (b) b.style.width = b.dataset.w; const c = el.querySelector('[data-w2]'); if (c) c.style.width = c.dataset.w2; }, 600);
     },
-    act: { toPontes: () => { buzz(); tab('pontes'); }, toColega: () => { buzz(); tab('colega'); } }
+    act: { toPontes: () => { buzz(); tab('pontes'); }, toColega: () => { buzz(); tab('colega'); }, toTrilhas: () => { buzz(); tab('trilhas'); } }
   };
 
+  // reconhecimento presencial: certificado por critério (sem vagas) + prêmio da turma
+  function certCard() {
+    const anc = 2 + (S.done.includes(ANCHOR) ? 1 : 0), bil = 2 + (S.missoes && S.missoes.includes(3) ? 1 : 0);
+    const wk = [1, 1, lessonCount() >= LESSON_GOAL ? 1 : 0, 0, 0, 0, 0, 0];
+    const bar = (v, of, need) => `<div class="certbar">${Array.from({ length: of }, (_, i) => `<i class="${i < v ? 'on' : ''} ${i === need - 1 ? 'need' : ''}"></i>`).join('')}</div>`;
+    return `<div class="card ink rise" style="--d:3;margin-top:14px">
+      <span class="eyebrow">Reconhecimento na última roda</span>
+      <h2 class="h2" style="margin:8px 0 6px">Certificado Roda</h2>
+      <p class="small" style="margin-bottom:14px">Para todo mundo que chegar lá, sem vagas e sem ranking: 6 das 8 lições âncora e 6 bilhetes entregues ao colega da semana. Traz as competências BNCC treinadas.</p>
+      <div class="row between" style="font-size:13px;font-weight:600"><span>Lições âncora</span><span>${anc} de 6</span></div>${bar(anc, 8, 6)}
+      <div class="row between" style="font-size:13px;font-weight:600;margin-top:12px"><span>Bilhetes entregues</span><span>${bil} de 6</span></div>${bar(bil, 8, 6)}
+      <div style="border-top:1px solid rgba(255,255,255,.15);margin-top:16px;padding-top:14px">
+        <div class="row between"><span class="h3">Prêmio da turma</span><span class="small">${wk.filter(Boolean).length} de 6 semanas</span></div>
+        <p class="small" style="margin:4px 0 10px">Se a turma bater 80% na lição em 6 das 8 semanas, ganha uma roda especial: tema escolhido e um jogo.</p>
+        ${bar(wk.filter(Boolean).length, 8, 6)}
+      </div></div>`;
+  }
   Screens.trilhas = {
     html: () => {
-      const rowH = 124, W = Math.min(350, Math.min(window.innerWidth, 520) - 44), cxm = W / 2, off = Math.round(W * 0.22);
-      const items = D.lessons.map((l) => ({ l })).concat([{ lock: true, t: 'Telas e pausa' }, { lock: true, t: 'Quando o grupo vira contra alguém' }]);
-      const pts = items.map((it, i) => ({ x: cxm + (i % 2 === 0 ? -off : off), y: i * rowH + 50 }));
-      const h = items.length * rowH;
-      let d = `M${pts[0].x} ${pts[0].y}`;
-      for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], my = (a.y + b.y) / 2; d += ` C${a.x} ${my} ${b.x} ${my} ${b.x} ${b.y}`; }
-      const nodes = items.map((it, i) => {
-        const p = pts[i], left = i % 2 === 0;
-        const lab = `top:${p.y - 42}px;height:84px;${left ? `left:${p.x + 44}px;right:0;align-items:flex-start;text-align:left` : `left:0;right:${W - p.x + 44}px;align-items:flex-end;text-align:right`}`;
-        if (it.lock) {
-          return `<div class="tnode lock" style="left:${p.x - 31}px;top:${p.y - 31}px">${I('lock', 20)}</div>
-            <div class="tlabel" style="${lab}"><span class="h3 muted">${it.t}</span><span class="small">semana que vem</span></div>`;
-        }
-        const l = it.l, tr = trailOf(l.trail), done = S.done.includes(l.id);
-        return `<button class="tnode ${done ? 'done' : ''}" data-go="lesson" data-p='{"id":"${l.id}"}' style="left:${p.x - 31}px;top:${p.y - 31}px;background:${tr.color};animation:dotIn .7s var(--spring) backwards ${0.15 + i * 0.09}s" aria-label="Lição ${i + 1}: ${l.title}">${done ? I('check', 24, 2) : i + 1}</button>
-          <div class="tlabel" style="${lab};animation:rise .7s var(--ease) backwards ${0.3 + i * 0.09}s"><span class="small" style="font-weight:600">${tr.casel}</span><span style="font-family:var(--serif);font-size:18px;line-height:1.2">${l.title}</span><span class="small">${l.min} min${done ? ' · feita' : ''}</span></div>`;
-      }).join('');
-      return `<div class="rise" style="--d:0"><span class="eyebrow">8º ano · Unidade 3</span><h1 class="title">Trilhas</h1></div>
-        <p class="lead rise" style="--d:1;margin-top:10px">As lições treinam as cinco competências socioemocionais do CASEL, ligadas às competências gerais 8, 9 e 10 da BNCC.</p>
-        <div style="position:relative;width:${W}px;height:${h}px;margin:22px auto 0">
-          <svg width="${W}" height="${h}" viewBox="0 0 ${W} ${h}" style="position:absolute;left:0;top:0" aria-hidden="true"><path class="sc-draw" style="animation-delay:.1s;animation-duration:2s" pathLength="1" d="${d}" fill="none" stroke="#CFC7B9" stroke-width="1.5"/></svg>
-          ${nodes}
-        </div>
-        <div class="card soft rise" style="--d:3;margin-top:8px">
+      const tag = { anchor: 'Âncora', deep: 'Aprofundamento' };
+      const row = (it, wk, k) => {
+        const l = it.id ? lid(it.id) : null, tr = l ? trailOf(l.trail) : null, done = l && S.done.includes(l.id);
+        let st, act, cls = '';
+        if (done) { st = 'Feita'; act = `data-act="feita"`; cls = 'done'; }
+        else if (wk.st === 'past') { st = 'Revisitar'; act = `data-go="lesson" data-p='{"id":"${l.id}","rev":1}'`; cls = 'rev'; }
+        else if (it.open) { st = 'Aberta'; act = `data-go="lesson" data-p='{"id":"${l.id}"}'`; cls = 'open'; }
+        else { st = it.opens; act = `data-act="lock" data-m="${it.opens}"`; cls = 'lock'; }
+        return `<button class="calrow ${cls}" ${act} style="--d:${k}">
+          <span class="calday" style="${cls === 'open' && tr ? `background:${tr.color}` : ''}">${cls === 'lock' ? I('lock', 15) : cls === 'done' ? I('check', 16, 2) : it.d}</span>
+          <span class="grow"><span class="small" style="font-weight:600">${it.d} · ${tag[it.k]}${tr ? ' · ' + tr.casel : ''}</span><br><span class="caltitle">${l ? l.title : it.t}</span></span>
+          <span class="calst">${st}</span></button>`;
+      };
+      return `<div class="rise" style="--d:0"><span class="eyebrow">8º B · calendário da turma</span><h1 class="title">Trilhas</h1></div>
+        <p class="lead rise" style="--d:1;margin-top:10px">A turma inteira anda junta: cada lição abre no mesmo dia para todo mundo. A de segunda vai para o espelho da roda.</p>
+        ${[WEEKS[1], null, WEEKS[2], WEEKS[0]].map((wk, i) => !wk ? certCard() : `<div class="card calweek ${wk.st} rise" style="--d:${2 + i};margin-top:14px">
+          <div class="row between"><span class="eyebrow">Semana ${wk.n}${wk.st === 'now' ? ' · agora' : wk.st === 'past' ? ' · passou' : ''}</span><span class="small">${wk.st === 'now' ? 'hoje é terça' : ''}</span></div>
+          <h2 class="h2" style="margin:6px 0 4px">${wk.tema}</h2>
+          <p class="small" style="margin-bottom:8px">${wk.roda}</p>
+          ${wk.items.map((it, k) => row(it, wk, k)).join('')}
+          ${wk.st === 'now' ? `<p class="small" style="margin-top:10px">Nos outros dias: ponte do dia e missão do colega da semana.</p>` : ''}
+          ${wk.st === 'past' ? `<p class="small" style="margin-top:10px">Depois da roda, a lição continua aberta para aprender, mas não entra mais no espelho. Não fica nada atrasado.</p>` : ''}
+        </div>`).join('')}
+        <div class="card soft rise" style="--d:6;margin-top:14px"><span class="eyebrow">Semanas 5 a 8</span>
+          ${LATER.map((t, i) => `<div class="listrow"><span class="calday lockd">${I('lock', 14)}</span><span class="grow"><span class="h3">${t}</span><br><span class="small">Semana ${5 + i}</span></span></div>`).join('')}</div>
+        <div class="card soft rise" style="--d:7;margin-top:14px">
           <span class="eyebrow">Sobre o método</span>
-          <p class="body" style="margin-top:8px">O CASEL é o modelo de aprendizagem socioemocional mais adotado no mundo. Organiza o treino em cinco competências: autoconsciência, autogestão, consciência social, habilidades de relacionamento e tomada de decisão responsável.</p>
+          <p class="body" style="margin-top:8px">Cada lição treina uma das cinco competências do CASEL (autoconsciência, autogestão, consciência social, habilidades de relacionamento e tomada de decisão responsável), ligadas às competências gerais 8, 9 e 10 da BNCC.</p>
         </div>`;
+    },
+    act: {
+      lock: (t) => { buzz(); toast(t.dataset.m + ', para a turma toda junto.'); },
+      feita: () => { buzz(); toast('Feita. Vale a sua primeira resposta, e na roda a turma conversa sobre o total.'); }
     }
   };
 
@@ -368,7 +400,7 @@
         res.innerHTML = `<div class="card soft reveal" style="margin-top:14px">
             <span class="eyebrow">O que costuma acontecer</span>
             <p style="font-family:var(--serif);font-size:19px;line-height:1.45;margin-top:8px">${o.r}</p>
-            <p class="small" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)">Quinta, na roda da aula de Português, a turma conversa sobre esta cena. Aparece só o total da turma, nunca a sua escolha.</p></div>
+            <p class="small" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)">${curParams.rev ? 'Esta lição já passou pela roda. Você aprende do mesmo jeito, mas sua resposta não entra no espelho.' : l.id === ANCHOR ? 'Quinta, na roda da aula de Português, a turma conversa sobre esta cena. Aparece só o total da turma, nunca a sua escolha.' : 'Esta lição aprofunda o tema da semana. Ela não vai para o espelho, mas ajuda na conversa da roda.'}</p></div>
           <button class="btn reveal" style="margin-top:14px;animation-delay:.12s" data-act="skill">Continuar ${I('arrow', 18)}</button>`;
         if (first) setTimeout(() => scrollTo(res, 240), 160);
       },

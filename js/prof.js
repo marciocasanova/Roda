@@ -26,11 +26,11 @@
   const c7c = makeClass(21, 22, 16, [2, 9, 15]);
   const CLASSES = [
     { id: '8B', name: '8º B', names: D.classmates.map((c) => c.name), links: D.seedLinks, when: 'Quinta, 10h10', slot: 'Aula de Português',
-      done: 20, missions: 41, lesson: 0, votes: [6, 8, 4, 2], next: 3, goal: D.missionGoal },
+      done: 20, missions: 41, lesson: 0, deep: 4, cert: 17, weeks80: 2, votes: [6, 8, 4, 2], next: 3, goal: D.missionGoal },
     { id: '8A', name: '8º A', names: c8a.names, links: c8a.links, when: 'Quinta, 13h30', slot: 'Aula de Português',
-      done: 14, missions: 29, lesson: 0, votes: [4, 6, 2, 2], next: 3, goal: 52 },
+      done: 14, missions: 29, lesson: 0, deep: 4, cert: 11, weeks80: 1, votes: [4, 6, 2, 2], next: 3, goal: 52 },
     { id: '7C', name: '7º C', names: c7c.names, links: c7c.links, when: 'Sexta, 7h30', slot: 'Tutoria',
-      done: 4, missions: 6, lesson: 0, votes: [1, 2, 1, 0], next: 3, goal: 44 }
+      done: 4, missions: 6, lesson: 0, deep: 4, cert: 3, weeks80: 0, votes: [1, 2, 1, 0], next: 3, goal: 44 }
   ];
   const byId = (id) => CLASSES.find((c) => c.id === id);
   const THEME = 'Quem fica de fora';
@@ -164,9 +164,11 @@
         <div style="margin-top:12px">
           <div class="kv"><span class="muted">Próxima roda</span><b>${t.when}</b></div>
           <div class="kv"><span class="muted">Onde</span><b>${t.slot}</b></div>
-          <div class="kv" style="display:block"><div class="row between"><span class="muted">Lição da semana</span><b>${t.done} de ${n} (${pct}%)</b></div>
+          <div class="kv" style="display:block"><div class="row between"><span class="muted">Lição âncora (fecha na véspera, 22h)</span><b>${t.done} de ${n} (${pct}%)</b></div>
             <div class="bar"><i style="width:${pct}%"></i></div>
             <p class="small" style="margin-top:6px">${ready ? 'O espelho da turma está pronto.' : 'Poucas respostas: o espelho fica escondido e a roda usa a votação ao vivo.'}</p></div>
+          <div class="kv"><span class="muted">No caminho do certificado</span><b>${t.cert} de ${n}</b></div>
+          <div class="kv"><span class="muted">Semanas com 80% (prêmio da turma)</span><b>${t.weeks80 + (t.done >= Math.ceil(n * 0.8) ? 1 : 0)} de 6</b></div>
           <div class="kv"><span class="muted">Sem ponte espontânea neste mês</span><b>${ns} ${ns === 1 ? 'aluno' : 'alunos'}</b></div>
         </div>
         <a class="btn full" style="margin-top:14px" href="#preparar/${t.id}">Preparar roda</a>
@@ -210,7 +212,7 @@
           <span class="eyebrow">Roteiro (15 min)</span>
           <ol class="script">
             <li><b>Abertura (2 min).</b> Lembre a lição feita em casa e mostre a roda. A tela não mostra números: quem ficou sem laço não aparece.</li>
-            <li><b>Espelho (5 min).</b> Projete o resultado de “${esc(lesson.title)}”. Pergunte por que tanta gente escolheu cada opção.</li>
+            <li><b>Espelho (5 min).</b> Projete o resultado da lição âncora, “${esc(lesson.title)}” (feita de segunda até a véspera). Pergunte por que tanta gente escolheu cada opção.</li>
             <li><b>Votação ao vivo.</b> Conte as mãos. Se houve lição em casa, a tela compara casa e sala: a diferença costuma render a melhor conversa.</li>
             <li><b>Conversa (3 min).</b> Use as perguntas da tela. Deixe a turma falar mais que você.</li>
             <li><b>Bilhete (4 min).</b> Cada um escreve para o colega da semana. Quem não viu no app recebe o nome no cartão. Recolha, dê uma olhada.</li>
@@ -348,13 +350,13 @@
               <div style="--i:2"><span class="eyebrow">Hoje, aqui</span><b>A revelação</b><span>cada um entrega um bilhete e descobre quem o tirou</span></div>
             </div></div>
           <div>${rodaSvg(t, true)}</div></div>`,
-      2: total >= 5 ? `<span class="eyebrow">Espelho da turma · ${total} de ${n} responderam · sem nomes</span><h1>${esc(lesson.title)}</h1>
+      2: total >= 5 ? `<span class="eyebrow">Espelho da turma · lição âncora · ${total} de ${n} responderam · fechado na véspera · sem nomes</span><h1>${esc(lesson.title)}</h1>
             <p class="big">${esc(lesson.setup)}</p>
             <div class="pbar">${lesson.options.map((o, i) => { const p = Math.round(t.votes[i] / total * 100);
               return `<span class="lab"><b>${L[i]}.</b> ${esc(o.t)}</span><span class="val">${p}%</span><div class="track"><i class="${t.votes[i] === mx ? 'hi' : ''}" style="width:${p}%"></i></div>`; }).join('')}</div>`
         : `<span class="eyebrow">Espelho da turma</span><h1>Poucas respostas esta semana.</h1>
             <p class="big">Só ${total} de ${n} fizeram a lição. Para proteger quem respondeu, o resultado não aparece com menos de 5 respostas. Vamos votar ao vivo.</p>`,
-      3: `<span class="eyebrow">Conversa · respeitando a vez de cada um</span><h1>O que vocês acham?</h1>
+      3: `<span class="eyebrow">Conversa · respeitando a vez de cada um · puxe também a lição de quarta: ${esc(D.lessons[t.deep].title)}</span><h1>O que vocês acham?</h1>
             <ol class="qlist"><li style="--i:0">Como foi se aproximar do seu colega da semana? Sem dizer quem é.</li><li style="--i:1">Por que tanta gente escolhe esperar alguém agir?</li><li style="--i:2">O que alguém de fora sente quando o grupo fica em silêncio?</li></ol>`,
       4: (() => { const live = vv.reduce((a, b) => a + b, 0), cmp = total >= 5 && live > 0;
         return `<span class="eyebrow">Votação ao vivo · mão levantada</span><h1>E você, o que faria?</h1>
@@ -373,7 +375,7 @@
             <p class="big">Mais de 80% da turma fez a lição. Qual tema vocês querem na próxima roda? Mão levantada.</p>
             <div class="starters">${THEMES.map((x, i) => `<div style="--i:${i}">${x}</div>`).join('')}</div>`
           : `<h1>${esc(nxt.title)}</h1><p class="big">A meta é 80% da turma na lição: aí vocês escolhem o tema da próxima roda.</p>`}
-            <p class="big">Segunda, o app revela o novo colega da semana. Até lá: uma ponte por dia e uma lição de ${nxt.min} minutos.</p>`; })()
+            <p class="big">Prêmio da turma: ${t.weeks80 + (met ? 1 : 0)} de 6 semanas com 80%. Chegando a 6, a turma ganha uma roda especial. Segunda, o app revela o novo colega da semana. Até lá: uma ponte por dia e uma lição de ${nxt.min} minutos.</p>`; })()
     };
     root.innerHTML = `<div class="proj">
       <div class="proj-main"><div class="proj-inner">${screens[k]}</div></div>
