@@ -195,8 +195,9 @@
         <div class="card">
           <span class="eyebrow">Roteiro (15 min)</span>
           <ol class="script">
-            <li><b>Abertura (2 min).</b> Mostre a missão da turma e o progresso.</li>
+            <li><b>Abertura (2 min).</b> Lembre a lição feita em casa e mostre a roda. A tela não mostra números: quem ficou sem laço não aparece.</li>
             <li><b>Espelho (5 min).</b> Projete o resultado de “${esc(lesson.title)}”. Pergunte por que tanta gente escolheu cada opção.</li>
+            <li><b>Votação ao vivo.</b> Conte as mãos. Se houve lição em casa, a tela compara casa e sala: a diferença costuma render a melhor conversa.</li>
             <li><b>Conversa (3 min).</b> Use as perguntas da tela. Deixe a turma falar mais que você.</li>
             <li><b>Ponte escrita (4 min).</b> Entregue os cartões. Recolha num envelope, dê uma olhada e devolva dobrados.</li>
             <li><b>Próxima missão (1 min).</b> Lance o tema da semana seguinte.</li>
@@ -211,6 +212,13 @@
           <div class="card accent" style="margin-top:14px">
             <span class="eyebrow">Se alguém contar algo grave</span>
             <p class="small" style="margin-top:6px;color:var(--ink)">Agradeça, não aprofunde na frente da turma, e encaminhe hoje mesmo à orientação: ${ORIENT}.</p>
+          </div>
+          <div class="card" style="margin-top:14px">
+            <div class="row between"><span class="eyebrow">Mapa real da turma</span><span class="small">só você vê · não projete</span></div>
+            <div style="max-width:220px;margin:10px auto 0">${rodaSvg(t)}</div>
+            <div class="kv"><span class="muted">Pontes do app nesta semana</span><b>${t.links.length} de ${t.goal}</b></div>
+            <div class="kv"><span class="muted">Alunos sem nenhum laço</span><b>${t.names.filter((_, i) => degree(t, i) === 0).length}</b></div>
+            <p class="small" style="margin-top:6px">Os pares da ponte escrita já priorizam quem tem menos laços.</p>
           </div>
           <button class="btn full" style="margin-top:14px" data-tab="presenca">Próximo: presença</button>
         </div>
@@ -292,11 +300,17 @@
   }
 
   /* ---------- 4. Modo roda (projeção) ---------- */
-  function rodaSvg(t) {
+  function rodaSvg(t, symbolic) {
     const n = t.names.length, cx = 220, cy = 220, R = 180;
+    if (symbolic) { /* para projetar: todo mundo ligado igual, sem dado real */
+      const st = Math.max(2, Math.round(n / 3)), L = [];
+      for (let i = 0; i < n; i++) L.push([i, (i + 1) % n]);
+      for (let i = 0; i < n; i++) L.push([i, (i + st) % n]);
+      t = Object.assign({}, t, { links: L });
+    }
     const pos = t.names.map((_, i) => { const a = (i / n) * Math.PI * 2 - Math.PI / 2; return [cx + R * Math.cos(a), cy + R * Math.sin(a)]; });
     const lines = t.links.map(([a, b], k) => { const p = pos[a], q = pos[b], mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2;
-      return `<path class="rl" style="--k:${k}" pathLength="1" d="M${p[0].toFixed(1)} ${p[1].toFixed(1)}Q${(cx + (mx - cx) * .3).toFixed(1)} ${(cy + (my - cy) * .3).toFixed(1)} ${q[0].toFixed(1)} ${q[1].toFixed(1)}"/>`; }).join('');
+      return `<path class="rl${symbolic ? ' sym' : ''}" style="--k:${k}" pathLength="1" d="M${p[0].toFixed(1)} ${p[1].toFixed(1)}Q${(symbolic ? mx : cx + (mx - cx) * .3).toFixed(1)} ${(symbolic ? my : cy + (my - cy) * .3).toFixed(1)} ${q[0].toFixed(1)} ${q[1].toFixed(1)}"/>`; }).join('');
     const dots = pos.map(([x, y], i) => `<g class="rav" style="--i:${i}"><g class="bob"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9" fill="#FBF9F5" stroke="#1F1E1C" stroke-width="1.2"/></g></g>`).join('');
     return `<svg class="rodasvg" viewBox="0 0 440 440" role="img" aria-label="A roda da turma, sem nomes">
       <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#D8D0C2"/><g fill="none" stroke="#1F1E1C" stroke-width="1" opacity=".55">${lines}</g>${dots}</svg>`;
@@ -310,10 +324,11 @@
     const vv = votes[t.id] || (votes[t.id] = [0, 0, 0, 0]);
     const screens = {
       1: `<div class="split"><div><span class="eyebrow">Roda da semana · ${t.name}</span><h1>Missão: <em>ninguém sozinho</em>.</h1>
-            <p class="big">Esta semana a turma criou ${t.links.length} pontes. Faltam ${Math.max(0, t.goal - t.links.length)} para fechar a roda.</p>
-            <div class="pbar"><span class="lab">Pontes da turma</span><span class="val">${t.links.length} de ${t.goal}</span>
-              <div class="track"><i style="width:${Math.min(100, Math.round(t.links.length / t.goal * 100))}%"></i></div></div></div>
-          <div>${rodaSvg(t)}</div></div>`,
+            <div class="flow">
+              <div style="--i:0"><span class="eyebrow">Em casa, no app</span><b>${esc(lesson.title)}</b><span>cada um escolheu sozinho, sem ninguém ver</span></div>
+              <div style="--i:1"><span class="eyebrow">Hoje, aqui</span><b>A conversa continua</b><span>a turma vê o total, conversa e escreve uma ponte</span></div>
+            </div></div>
+          <div>${rodaSvg(t, true)}</div></div>`,
       2: total >= 5 ? `<span class="eyebrow">Espelho da turma · ${total} de ${n} responderam · sem nomes</span><h1>${esc(lesson.title)}</h1>
             <p class="big">${esc(lesson.setup)}</p>
             <div class="pbar">${lesson.options.map((o, i) => { const p = Math.round(t.votes[i] / total * 100);
@@ -322,15 +337,17 @@
             <p class="big">Só ${total} de ${n} fizeram a lição. Para proteger quem respondeu, o resultado não aparece com menos de 5 respostas. Vamos votar ao vivo.</p>`,
       3: `<span class="eyebrow">Conversa · respeitando a vez de cada um</span><h1>O que vocês acham?</h1>
             <ol class="qlist"><li style="--i:0">Por que tanta gente escolhe esperar alguém agir?</li><li style="--i:1">O que torna difícil ser a primeira pessoa a abrir espaço?</li><li style="--i:2">O que alguém de fora sente quando o grupo fica em silêncio?</li></ol>`,
-      4: `<span class="eyebrow">Votação ao vivo · mão levantada</span><h1>E você, o que faria?</h1>
-            <p class="big">Levante a mão na opção que mais parece com você. A professora conta.</p>
-            <div class="vote">${lesson.options.map((o, i) => `<span class="letter">${L[i]}</span><span class="opt">${esc(o.t)}</span>
-              <span class="ctl"><button data-v="${i}" data-d="-1" aria-label="menos">−</button><b>${vv[i]}</b><button data-v="${i}" data-d="1" aria-label="mais">+</button></span>`).join('')}</div>`,
+      4: (() => { const live = vv.reduce((a, b) => a + b, 0), cmp = total >= 5 && live > 0;
+        return `<span class="eyebrow">Votação ao vivo · mão levantada</span><h1>E você, o que faria?</h1>
+            <p class="big">${cmp ? 'Compare: em casa ninguém via a resposta de ninguém. Aqui, todo mundo vê. Mudou alguma coisa? Por quê?' : 'Levante a mão na opção que mais parece com você. A professora conta.'}</p>
+            <div class="vote ${cmp ? 'cmpon' : ''}">${total >= 5 ? '<span></span><span></span><span class="ctl hd">na sala</span><span class="cmp hd">em casa</span>' : ''}${lesson.options.map((o, i) => `<span class="letter">${L[i]}</span><span class="opt">${esc(o.t)}</span>
+              <span class="ctl"><button data-v="${i}" data-d="-1" aria-label="menos">−</button><b>${vv[i]}</b><button data-v="${i}" data-d="1" aria-label="mais">+</button></span>${total >= 5 ? `<span class="cmp">${cmp ? Math.round(t.votes[i] / total * 100) + '%' : '·'}${cmp ? `<small>na sala ${Math.round(vv[i] / live * 100)}%</small>` : ''}</span>` : ''}`).join('')}</div>
+            ${total >= 5 && !cmp ? '<p class="small" style="margin-top:2vh">Depois de contar, o resultado de casa aparece ao lado para comparar.</p>' : ''}`; })(),
       5: `<span class="eyebrow">Ponte escrita · 4 minutos</span><h1>Hora da ponte.</h1>
             <p class="big">Cada um pega o seu cartão. Escreva algo verdadeiro, assine e dobre. A professora entrega depois.</p>
             <div class="starters">${STARTERS.map((s, i) => `<div style="--i:${i}">${s}</div>`).join('')}</div>`,
       6: `<span class="eyebrow">Semana que vem</span><h1>${esc(nxt.title)}</h1>
-            <p class="big">No app, até quarta: uma lição de ${nxt.min} minutos e uma ponte por dia. Na próxima roda, a gente conversa sobre o que a turma escolheu.</p>`
+            <p class="big">No app, até quarta: uma lição de ${nxt.min} minutos e uma ponte por dia. O app vai lembrar o que a turma conversou hoje, e na próxima roda a gente olha junto o que vocês escolheram.</p>`
     };
     root.innerHTML = `<div class="proj">
       <div class="proj-main"><div class="proj-inner">${screens[k]}</div></div>
@@ -395,6 +412,18 @@
       <a class="link" href="#turmas">← Minhas turmas</a>
       <span class="eyebrow" style="margin-top:14px">Registros das rodas</span><h1 class="title">O que a turma fez, sem expor ninguém.</h1>
       <p class="lead">Exportável para a coordenação como evidência das ações de prevenção de violência e bullying (LDB, arts. 12 e 26; Lei 13.185/2015) e do trabalho com a habilidade EF69LP15.</p>
+      <div class="card section">
+        <span class="eyebrow">Casa e sala: quem faz o quê</span>
+        <div class="map">
+          <div></div><b>No app (em casa)</b><b>Na roda (em sala)</b>
+          <span class="muted">Quem conduz</span><span>O próprio aluno, 3 a 5 min por dia</span><span>Professor de Português ou tutor, 15 min por semana</span>
+          <span class="muted">O que acontece</span><span>Lição com cena e escolha; ponte digital com mensagem pronta</span><span>Espelho da lição, conversa, votação, ponte escrita à mão</span>
+          <span class="muted">O que vai da casa para a sala</span><span>Só o total de escolhas da turma, com 5 respostas ou mais</span><span>Nunca a escolha de um aluno, nunca quem mandou ponte para quem</span>
+          <span class="muted">O que volta da sala para casa</span><span>O tema conversado e o total de bilhetes da turma</span><span>Nunca o que foi dito nem o texto dos bilhetes</span>
+          <span class="muted">Quem vê o mapa de laços</span><span>O aluno vê só as próprias pontes</span><span>Professor e orientação; a turma vê a roda simbólica, sem números</span>
+          <span class="muted">Evidência para a escola</span><span>Participação e pontes, por turma</span><span>Registro da roda: aconteceu, presentes, bilhetes, encaminhamentos</span>
+        </div>
+      </div>
       <div class="grid section">${S.registros.map((r) => `<div class="card log">
         <div class="row between"><h3>${r.turma}</h3><span class="small">${r.data}</span></div>
         <div style="margin-top:10px">

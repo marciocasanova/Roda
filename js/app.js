@@ -255,6 +255,16 @@
               : `<button class="card tap row" data-go="ponte"><span class="av" style="width:40px;height:40px;background:var(--accent-soft)">${I('pontes', 20)}</span><span class="grow"><span class="h3">Sua ponte do dia</span><br><span class="small">O sorteio já escolheu um colega.</span></span><span class="chev">${I('arrow', 16)}</span></button>`}
           </div>
         </div>
+        <div class="section rise" style="--d:5"><span class="eyebrow">Na sala</span>
+          <div class="card">
+            <div class="row between"><span class="h3">Roda de quinta</span><span class="small">Português · 15 min</span></div>
+            <p class="small" style="margin-top:6px">A conversa continua com a lição desta semana: <b style="color:var(--ink)">${l.title}</b>. A turma vê só o total das escolhas.</p>
+            <div class="row" style="margin-top:14px;gap:12px;padding-top:12px;border-top:1px solid var(--line)">
+              <span class="av" style="width:40px;height:40px;background:var(--accent-soft)">${I('pontes', 18)}</span>
+              <span class="grow"><span class="small">Da última roda</span><br><span class="h3">21 bilhetes escritos à mão</span><br><span class="small">Tema: quando alguém fica de fora. Bilhete é papel: ele não entra no app.</span></span>
+            </div>
+          </div>
+        </div>
         <div class="section rise" style="--d:5"><span class="eyebrow">A turma</span>
           <div class="card">
             <div class="row between"><span class="h3">Junta há 6 dias seguidos</span><span class="small">esta semana</span></div>
@@ -336,7 +346,8 @@
         const res = cur.querySelector('[data-result]');
         res.innerHTML = `<div class="card soft reveal" style="margin-top:14px">
             <span class="eyebrow">O que costuma acontecer</span>
-            <p style="font-family:var(--serif);font-size:19px;line-height:1.45;margin-top:8px">${o.r}</p></div>
+            <p style="font-family:var(--serif);font-size:19px;line-height:1.45;margin-top:8px">${o.r}</p>
+            <p class="small" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)">Quinta, na roda da aula de Português, a turma conversa sobre esta cena. Aparece só o total da turma, nunca a sua escolha.</p></div>
           <button class="btn reveal" style="margin-top:14px;animation-delay:.12s" data-act="skill">Continuar ${I('arrow', 18)}</button>`;
         if (first) setTimeout(() => scrollTo(res, 240), 160);
       },
