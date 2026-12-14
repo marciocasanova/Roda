@@ -258,7 +258,20 @@
             <div class="rcenter"><b data-count="${n}">0</b><span>pontes<br>nesta semana</span></div></div>
           <p class="small center" style="margin-top:6px">Todo mundo está na roda. Em vermelho, as suas pontes.</p>
         </div>
-        <div class="card ink rise" style="--d:3;margin-top:12px">
+        <div class="section rise" style="--d:3;margin-top:22px"><span class="eyebrow">Para hoje</span>
+          <div class="col" style="gap:10px">
+            ${l ? `<button class="card tap" style="padding:0;overflow:hidden" data-go="lesson" data-p='{"id":"${l.id}"}'>
+              <div style="border-bottom:1px solid var(--line)">${A.scene(l.scene)}</div>
+              <div class="row" style="padding:14px 16px 16px"><span class="grow"><span class="small">Lição da semana · ${l.min} min · vai para a roda de quinta</span><br><span style="font-family:var(--serif);font-size:21px;line-height:1.2">${l.title}</span></span><span class="chev">${I('arrow', 16)}</span></div>
+            </button>` : `<button class="card soft tap row" data-act="toTrilhas"><span class="av" style="width:40px;height:40px;background:var(--surface)">${I('check', 18)}</span><span class="grow"><span class="h3">Você está em dia com a turma</span><br><span class="small">A próxima lição abre quarta, para todo mundo junto.</span></span><span class="chev">${I('arrow', 16)}</span></button>`}
+            ${sent ? `<button class="card soft tap row" data-go="ponte">${A.avatar(sent, 40)}<span class="grow"><span class="h3">Ponte enviada para ${nm(sent)}</span><br><span class="small">Chega às 17h. Amanhã tem outra.</span></span><span class="chev">${I('check', 16)}</span></button>`
+              : `<button class="card tap row" data-go="ponte"><span class="av" style="width:40px;height:40px;background:var(--accent-soft)">${I('pontes', 20)}</span><span class="grow"><span class="h3">Sua ponte do dia</span><br><span class="small">O sorteio já escolheu um colega.</span></span><span class="chev">${I('arrow', 16)}</span></button>`}
+            ${(() => { const col = S.colega != null ? C[S.colega] : null, nx = MISSOES.findIndex((m, i) => !S.missoes.includes(i));
+              return col ? `<button class="card tap row" data-act="toColega">${A.avatar(col, 40)}<span class="grow"><span class="small">Colega da semana · ${nx < 0 ? 'semana completa' : MISSOES[nx].d}</span><br><span class="h3">${nx < 0 ? 'Bilhete entregue. Boa!' : fill(MISSOES[nx].t, col)}</span></span><span class="chev">${I('arrow', 16)}</span></button>`
+                : `<button class="card tap row" data-act="toColega"><span class="av" style="width:40px;height:40px;background:#C9D8C2">${I('hug', 20)}</span><span class="grow"><span class="h3">Seu colega da semana</span><br><span class="small">Já foi sorteado. Descubra quem você tirou, em segredo.</span></span><span class="chev">${I('arrow', 16)}</span></button>`; })()}
+          </div>
+        </div>
+        <div class="card ink rise" style="--d:4;margin-top:22px">
           <div class="row between"><span class="eyebrow">Missão da turma</span><span class="small">até sexta</span></div>
           <h2 class="h2" style="margin:8px 0 8px">Ninguém fica de fora</h2>
           <p class="small" style="margin-bottom:16px">48 pontes juntos, e todo mundo recebe o mesmo tanto. Quando a roda fecha, a turma inteira comemora.</p>
@@ -277,19 +290,6 @@
           <span class="grow"><span class="h3">Seu certificado</span><br><span class="small">${anc} de 6 lições âncora · ${bil} de 6 bilhetes</span>
             <span class="minibar"><i style="width:${Math.round((anc + bil) / 12 * 100)}%"></i></span></span>
           <span class="chev">${I('arrow', 16)}</span></button>`; })()}
-        <div class="section rise" style="--d:4"><span class="eyebrow">Para hoje</span>
-          <div class="col" style="gap:10px">
-            ${l ? `<button class="card tap" style="padding:0;overflow:hidden" data-go="lesson" data-p='{"id":"${l.id}"}'>
-              <div style="border-bottom:1px solid var(--line)">${A.scene(l.scene)}</div>
-              <div class="row" style="padding:14px 16px 16px"><span class="grow"><span class="small">Lição da semana · ${l.min} min · vai para a roda de quinta</span><br><span style="font-family:var(--serif);font-size:21px;line-height:1.2">${l.title}</span></span><span class="chev">${I('arrow', 16)}</span></div>
-            </button>` : `<button class="card soft tap row" data-act="toTrilhas"><span class="av" style="width:40px;height:40px;background:var(--surface)">${I('check', 18)}</span><span class="grow"><span class="h3">Você está em dia com a turma</span><br><span class="small">A próxima lição abre quarta, para todo mundo junto.</span></span><span class="chev">${I('arrow', 16)}</span></button>`}
-            ${sent ? `<button class="card soft tap row" data-go="ponte">${A.avatar(sent, 40)}<span class="grow"><span class="h3">Ponte enviada para ${nm(sent)}</span><br><span class="small">Chega às 17h. Amanhã tem outra.</span></span><span class="chev">${I('check', 16)}</span></button>`
-              : `<button class="card tap row" data-go="ponte"><span class="av" style="width:40px;height:40px;background:var(--accent-soft)">${I('pontes', 20)}</span><span class="grow"><span class="h3">Sua ponte do dia</span><br><span class="small">O sorteio já escolheu um colega.</span></span><span class="chev">${I('arrow', 16)}</span></button>`}
-            ${(() => { const col = S.colega != null ? C[S.colega] : null, nx = MISSOES.findIndex((m, i) => !S.missoes.includes(i));
-              return col ? `<button class="card tap row" data-act="toColega">${A.avatar(col, 40)}<span class="grow"><span class="small">Colega da semana · ${nx < 0 ? 'semana completa' : MISSOES[nx].d}</span><br><span class="h3">${nx < 0 ? 'Bilhete entregue. Boa!' : fill(MISSOES[nx].t, col)}</span></span><span class="chev">${I('arrow', 16)}</span></button>`
-                : `<button class="card tap row" data-act="toColega"><span class="av" style="width:40px;height:40px;background:#C9D8C2">${I('hug', 20)}</span><span class="grow"><span class="h3">Seu colega da semana</span><br><span class="small">Já foi sorteado. Descubra quem você tirou, em segredo.</span></span><span class="chev">${I('arrow', 16)}</span></button>`; })()}
-          </div>
-        </div>
         <div class="section rise" style="--d:5"><span class="eyebrow">Na sala</span>
           <div class="card">
             <div class="row between"><span class="h3">Roda de quinta</span><span class="small">Português · 15 min</span></div>
