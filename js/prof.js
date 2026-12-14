@@ -106,6 +106,7 @@
   }
 
   function render() {
+    root.classList.add('anim');
     if (projKey) { document.removeEventListener('keydown', projKey); projKey = null; }
     const h = (location.hash || '#').slice(1).split('/');
     if (!S.logged) return login();
@@ -171,13 +172,15 @@
   }
 
   /* ---------- 3. Preparar a roda ---------- */
-  let selRow = null, prepMsg = '';
+  let selRow = null, prepMsg = '', tab = 'roteiro', tabFor = null, swapped = [];
+  const still = () => root.classList.remove('anim');
   function preparar(t) {
     const P = pairsOf(t), names = t.names, abs = absentOf(t);
     const novel = P.filter(([w, r]) => bond(t, w, r) === 0).length;
     const lesson = D.lessons[t.lesson];
     const blocked = S.blocked[t.id] || [];
     const opts = names.map((n, i) => `<option value="${i}">${esc(n)}</option>`).join('');
+    if (tabFor !== t.id) { tab = 'roteiro'; tabFor = t.id; selRow = null; prepMsg = ''; }
     root.innerHTML = `<div class="wrap">${header()}
       <div class="no-print">
       <a class="link" href="#turmas">← Minhas turmas</a>
@@ -185,9 +188,10 @@
         <div><span class="eyebrow">Preparar roda · ${t.name} · ${t.when}</span><h1 class="title">${THEME}</h1></div>
         <a class="btn accent" href="#roda/${t.id}/1">Começar a roda</a>
       </div>
-      <div class="steps"><span class="step on">1 · Roteiro</span><span class="step on">2 · Presença</span><span class="step on">3 · Pares da ponte</span><span class="step">4 · Roda</span><span class="step">5 · Fechar</span></div>
+      <div class="tabs">${[['roteiro', '1 · Roteiro'], ['presenca', `2 · Presença (${names.length - abs.length})`], ['pares', `3 · Pares da ponte (${P.length})`]].map(([k, l]) => `<button class="tabbtn ${tab === k ? 'on' : ''}" data-tab="${k}">${l}</button>`).join('')}
+        <span class="tabnext">depois: 4 · Roda → 5 · Fechar</span></div>
 
-      <div class="cols section">
+      ${tab === 'roteiro' ? `<div class="cols2 section">
         <div class="card">
           <span class="eyebrow">Roteiro (15 min)</span>
           <ol class="script">
@@ -198,44 +202,55 @@
             <li><b>Próxima missão (1 min).</b> Lance o tema da semana seguinte.</li>
           </ol>
           <p class="small" style="margin-top:12px"><b>Habilidade BNCC:</b> EF69LP15, discussão oral respeitando turnos de fala. <b>Tema transversal:</b> prevenção de violência e bullying (LDB, arts. 12 e 26).</p>
-          <div class="card soft" style="margin-top:14px">
+        </div>
+        <div>
+          <div class="card soft">
             <span class="eyebrow">Não faça</span>
             <ul class="plain"><li>Perguntar quem escolheu cada opção.</li><li>Dar sermão ou dizer qual era a resposta certa.</li><li>Citar casos reais da turma pelo nome.</li></ul>
           </div>
-          <div class="card accent" style="margin-top:12px">
+          <div class="card accent" style="margin-top:14px">
             <span class="eyebrow">Se alguém contar algo grave</span>
             <p class="small" style="margin-top:6px;color:var(--ink)">Agradeça, não aprofunde na frente da turma, e encaminhe hoje mesmo à orientação: ${ORIENT}.</p>
           </div>
+          <button class="btn full" style="margin-top:14px" data-tab="presenca">Próximo: presença</button>
         </div>
+      </div>` : ''}
 
+      ${tab === 'presenca' ? `<div class="card section">
+        <div class="row between"><span class="eyebrow">Presença · ${names.length - abs.length} de ${names.length}</span><span class="small">Toque no nome de quem faltou. Os pares se ajustam sozinhos.</span></div>
+        <div class="chips big">${names.map((n, i) => `<span class="chip ${abs.includes(i) ? 'off' : ''}" style="--i:${i}" data-abs="${i}">${esc(n)}</span>`).join('')}</div>
+        <div class="row" style="margin-top:18px;justify-content:flex-end"><button class="btn" data-tab="pares">Próximo: pares da ponte</button></div>
+      </div>` : ''}
+
+      ${tab === 'pares' ? `<div class="pairs-layout section">
+        <div class="card">
+          <div class="row between" style="flex-wrap:wrap"><div><span class="eyebrow">Pares sugeridos para criar laços novos</span>
+            <p class="small" style="margin-top:4px">Quem escreve → quem recebe. Para trocar, toque em um par e depois em outro.</p></div>
+            <button class="btn light small" data-p="redo">Sortear de novo</button></div>
+          ${prepMsg ? `<p class="small" style="margin-top:8px;color:var(--accent)">${prepMsg}</p>` : ''}
+          <div class="pairgrid">${P.map(([w, r], k) => `<button class="pair ${selRow === k ? 'sel' : ''} ${swapped.includes(k) ? 'swapped' : ''}" style="--i:${k}" data-row="${k}">
+            <span class="pw">${esc(names[w])}</span><span class="pa">→</span><span class="pr">${esc(names[r])}</span>${bond(t, w, r) === 0 ? '<i class="dot" title="laço novo"></i>' : ''}</button>`).join('')}</div>
+          <p class="small" style="margin-top:12px"><i class="dot" style="position:static;display:inline-block;margin-right:6px"></i>laço novo: os dois ainda não tinham trocado nenhuma ponte.</p>
+        </div>
         <div>
-          <div class="card">
-            <div class="row between"><span class="eyebrow">Presença</span><span class="small">${names.length - abs.length} presentes · toque para marcar falta</span></div>
-            <div class="chips">${names.map((n, i) => `<span class="chip ${abs.includes(i) ? 'off' : ''}" data-abs="${i}">${esc(n)}</span>`).join('')}</div>
+          <div class="card ink">
+            <span class="eyebrow">Resumo</span>
+            <div class="stat"><b>${novel}</b><span>de ${P.length} pares são laços novos</span></div>
+            <div class="stat"><b>${names.length - abs.length}</b><span>presentes, ${abs.length} ${abs.length === 1 ? 'falta' : 'faltas'}</span></div>
+            <button class="btn accent full" style="margin-top:14px" data-p="print">Imprimir cartões (${P.length})</button>
+            <p class="small" style="margin-top:10px">A lista de pares nunca é projetada. Fica com você, no papel.</p>
           </div>
-
-          <div class="card" style="margin-top:16px">
-            <div class="row between"><span class="eyebrow">Pares sugeridos para criar laços novos</span>
-              <button class="btn light small" data-p="redo">Sortear de novo</button></div>
-            <p class="small" style="margin-top:6px">${novel} de ${P.length} pares ainda não tinham laço. Para trocar, toque em uma linha e depois em outra.</p>
-            ${prepMsg ? `<p class="small" style="margin-top:6px;color:var(--accent)">${prepMsg}</p>` : ''}
-            <table class="pairs">${P.map(([w, r], k) => `<tr data-row="${k}" class="${selRow === k ? 'sel' : ''}"><td>${esc(names[w])}</td><td class="arrow">→</td><td>${esc(names[r])}${bond(t, w, r) === 0 ? '<span class="tag">laço novo</span>' : ''}</td></tr>`).join('')}</table>
-            <button class="btn full" style="margin-top:14px" data-p="print">Imprimir cartões (${P.length})</button>
-            <p class="small" style="margin-top:8px">A lista de pares nunca é projetada. Ela fica com você, no papel.</p>
-          </div>
-
-          <div class="card soft" style="margin-top:16px">
+          <div class="card soft" style="margin-top:14px">
             <span class="eyebrow">Não parear (confidencial)</span>
-            <p class="small" style="margin-top:6px">Para conflitos em andamento. Visível só para você e a orientação.</p>
+            <p class="small" style="margin-top:6px">Para conflitos em andamento. Só você e a orientação veem.</p>
             ${blocked.map(([a, b], k) => `<div class="kv"><span>${esc(names[a])} e ${esc(names[b])}</span><button class="link" data-unblock="${k}">remover</button></div>`).join('') || '<p class="small" style="margin-top:8px">Nenhum par bloqueado.</p>'}
-            <div class="row" style="margin-top:10px;flex-wrap:wrap">
-              <select id="bA" class="grow" style="min-height:38px;border-radius:10px;border:1px solid var(--line);background:#fff;padding:0 8px">${opts}</select>
-              <select id="bB" class="grow" style="min-height:38px;border-radius:10px;border:1px solid var(--line);background:#fff;padding:0 8px">${opts}</select>
+            <div class="blockrow">
+              <select id="bA">${opts}</select><select id="bB">${opts}</select>
               <button class="btn light small" data-p="block">Bloquear</button>
             </div>
           </div>
         </div>
-      </div>
+      </div>` : ''}
       </div>
       <div class="print-only"><div class="cards">${P.map(([w, r], k) => `<div class="pcard">
         <div><div class="from">Ponte escrita · ${t.name} · ${THEME}</div><div class="to">Para ${esc(names[r])}</div></div>
@@ -244,25 +259,27 @@
         <div class="from">De: ${esc(names[w])} (assine)</div></div>`).join('')}</div></div>
     </div>`;
 
+    root.querySelectorAll('[data-tab]').forEach((el) => el.onclick = () => { tab = el.dataset.tab; selRow = null; root.classList.add('anim'); preparar(t); window.scrollTo(0, 0); });
     root.querySelectorAll('[data-abs]').forEach((el) => el.onclick = () => {
-      const i = +el.dataset.abs, a = absentOf(t);
+      still(); const i = +el.dataset.abs, a = absentOf(t);
       S.absent[t.id] = a.includes(i) ? a.filter((x) => x !== i) : a.concat(i);
       S.pairs[t.id] = suggest(t); selRow = null; prepMsg = ''; save(); preparar(t);
     });
     root.querySelectorAll('[data-row]').forEach((el) => el.onclick = () => {
-      const k = +el.dataset.row;
+      still(); swapped = []; const k = +el.dataset.row;
       if (selRow === null) { selRow = k; prepMsg = ''; return preparar(t); }
       if (selRow === k) { selRow = null; return preparar(t); }
       const p = P[selRow], q = P[k];
       if (p[0] === q[1] || q[0] === p[1]) { prepMsg = 'Essa troca faria alguém escrever para si mesmo.'; selRow = null; return preparar(t); }
       const tmp = p[1]; p[1] = q[1]; q[1] = tmp;
-      selRow = null; prepMsg = 'Troca feita.'; save(); preparar(t);
+      swapped = [selRow, k]; selRow = null; prepMsg = 'Troca feita.'; save(); preparar(t); swapped = [];
     });
     root.querySelectorAll('[data-unblock]').forEach((el) => el.onclick = () => {
-      S.blocked[t.id].splice(+el.dataset.unblock, 1); S.pairs[t.id] = suggest(t); save(); preparar(t);
+      still(); S.blocked[t.id].splice(+el.dataset.unblock, 1); S.pairs[t.id] = suggest(t); save(); preparar(t);
     });
     root.querySelectorAll('[data-p]').forEach((el) => el.onclick = () => {
       const a = el.dataset.p;
+      if (a !== 'redo') still(); else root.classList.add('anim');
       if (a === 'redo') { S.pairs[t.id] = suggest(t); selRow = null; prepMsg = ''; save(); preparar(t); }
       if (a === 'print') window.print();
       if (a === 'block') {
@@ -278,9 +295,9 @@
   function rodaSvg(t) {
     const n = t.names.length, cx = 220, cy = 220, R = 180;
     const pos = t.names.map((_, i) => { const a = (i / n) * Math.PI * 2 - Math.PI / 2; return [cx + R * Math.cos(a), cy + R * Math.sin(a)]; });
-    const lines = t.links.map(([a, b]) => { const p = pos[a], q = pos[b], mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2;
-      return `<path d="M${p[0].toFixed(1)} ${p[1].toFixed(1)}Q${(cx + (mx - cx) * .3).toFixed(1)} ${(cy + (my - cy) * .3).toFixed(1)} ${q[0].toFixed(1)} ${q[1].toFixed(1)}"/>`; }).join('');
-    const dots = pos.map(([x, y]) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9" fill="#FBF9F5" stroke="#1F1E1C" stroke-width="1.2"/>`).join('');
+    const lines = t.links.map(([a, b], k) => { const p = pos[a], q = pos[b], mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2;
+      return `<path class="rl" style="--k:${k}" pathLength="1" d="M${p[0].toFixed(1)} ${p[1].toFixed(1)}Q${(cx + (mx - cx) * .3).toFixed(1)} ${(cy + (my - cy) * .3).toFixed(1)} ${q[0].toFixed(1)} ${q[1].toFixed(1)}"/>`; }).join('');
+    const dots = pos.map(([x, y], i) => `<g class="rav" style="--i:${i}"><g class="bob"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9" fill="#FBF9F5" stroke="#1F1E1C" stroke-width="1.2"/></g></g>`).join('');
     return `<svg class="rodasvg" viewBox="0 0 440 440" role="img" aria-label="A roda da turma, sem nomes">
       <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#D8D0C2"/><g fill="none" stroke="#1F1E1C" stroke-width="1" opacity=".55">${lines}</g>${dots}</svg>`;
   }
@@ -304,14 +321,14 @@
         : `<span class="eyebrow">Espelho da turma</span><h1>Poucas respostas esta semana.</h1>
             <p class="big">Só ${total} de ${n} fizeram a lição. Para proteger quem respondeu, o resultado não aparece com menos de 5 respostas. Vamos votar ao vivo.</p>`,
       3: `<span class="eyebrow">Conversa · respeitando a vez de cada um</span><h1>O que vocês acham?</h1>
-            <ol class="qlist"><li>Por que tanta gente escolhe esperar alguém agir?</li><li>O que torna difícil ser a primeira pessoa a abrir espaço?</li><li>O que alguém de fora sente quando o grupo fica em silêncio?</li></ol>`,
+            <ol class="qlist"><li style="--i:0">Por que tanta gente escolhe esperar alguém agir?</li><li style="--i:1">O que torna difícil ser a primeira pessoa a abrir espaço?</li><li style="--i:2">O que alguém de fora sente quando o grupo fica em silêncio?</li></ol>`,
       4: `<span class="eyebrow">Votação ao vivo · mão levantada</span><h1>E você, o que faria?</h1>
             <p class="big">Levante a mão na opção que mais parece com você. A professora conta.</p>
             <div class="vote">${lesson.options.map((o, i) => `<span class="letter">${L[i]}</span><span class="opt">${esc(o.t)}</span>
               <span class="ctl"><button data-v="${i}" data-d="-1" aria-label="menos">−</button><b>${vv[i]}</b><button data-v="${i}" data-d="1" aria-label="mais">+</button></span>`).join('')}</div>`,
       5: `<span class="eyebrow">Ponte escrita · 4 minutos</span><h1>Hora da ponte.</h1>
             <p class="big">Cada um pega o seu cartão. Escreva algo verdadeiro, assine e dobre. A professora entrega depois.</p>
-            <div class="starters">${STARTERS.map((s) => `<div>${s}</div>`).join('')}</div>`,
+            <div class="starters">${STARTERS.map((s, i) => `<div style="--i:${i}">${s}</div>`).join('')}</div>`,
       6: `<span class="eyebrow">Semana que vem</span><h1>${esc(nxt.title)}</h1>
             <p class="big">No app, até quarta: uma lição de ${nxt.min} minutos e uma ponte por dia. Na próxima roda, a gente conversa sobre o que a turma escolheu.</p>`
     };
@@ -326,7 +343,7 @@
         </div>
       </div></div>`;
     root.querySelectorAll('[data-v]').forEach((el) => el.onclick = () => {
-      const i = +el.dataset.v; vv[i] = Math.max(0, vv[i] + +el.dataset.d); roda(t, k);
+      const i = +el.dataset.v; vv[i] = Math.max(0, vv[i] + +el.dataset.d); still(); roda(t, k);
     });
     projKey = (e) => {
       if (e.key === 'ArrowRight' && k < 6) go(`#roda/${t.id}/${k + 1}`);
@@ -357,10 +374,10 @@
         <button class="btn full" style="margin-top:16px" data-save ${canSave ? '' : 'disabled'}>Gerar registro da roda</button>
       </div>
     </div>`;
-    root.querySelectorAll('[data-seg]').forEach((el) => el.onclick = () => { c[el.dataset.seg] = el.dataset.val; save(); fechar(t); });
-    root.querySelectorAll('[data-n]').forEach((el) => el.onclick = () => { const k = el.dataset.n; c[k] = Math.max(0, c[k] + +el.dataset.d); save(); fechar(t); });
+    root.querySelectorAll('[data-seg]').forEach((el) => el.onclick = () => { c[el.dataset.seg] = el.dataset.val; save(); still(); fechar(t); });
+    root.querySelectorAll('[data-n]').forEach((el) => el.onclick = () => { const k = el.dataset.n; c[k] = Math.max(0, c[k] + +el.dataset.d); save(); still(); fechar(t); });
     const fw = document.getElementById('fw');
-    if (fw) fw.onchange = () => { c.forwarded = fw.checked; save(); fechar(t); };
+    if (fw) fw.onchange = () => { c.forwarded = fw.checked; save(); still(); fechar(t); };
     root.querySelector('[data-save]').onclick = () => {
       const d = new Date();
       S.registros.unshift({ turma: t.name, data: d.toLocaleDateString('pt-BR'), tema: THEME, presentes: present(t).length, total: t.names.length,
