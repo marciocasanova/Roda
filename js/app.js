@@ -272,6 +272,11 @@
           <div class="meter"><i data-w2="${Math.min(100, Math.round(lessonCount() / LESSON_GOAL * 100))}%"></i></div>
           <div class="row between" style="margin-top:10px;font-size:13px;font-weight:600"><span>${lessonCount()} de ${LESSON_GOAL}</span><span class="muted">${lessonCount() >= LESSON_GOAL ? 'meta batida' : 'faltam ' + (LESSON_GOAL - lessonCount())}</span></div>
         </div>
+        ${(() => { const { anc, bil } = certProg(); return `<button class="card tap row rise" style="--d:3;margin-top:12px;align-items:center" data-act="cert">
+          <span class="certicon">${I('star', 20)}</span>
+          <span class="grow"><span class="h3">Seu certificado</span><br><span class="small">${anc} de 6 lições âncora · ${bil} de 6 bilhetes</span>
+            <span class="minibar"><i style="width:${Math.round((anc + bil) / 12 * 100)}%"></i></span></span>
+          <span class="chev">${I('arrow', 16)}</span></button>`; })()}
         <div class="section rise" style="--d:4"><span class="eyebrow">Para hoje</span>
           <div class="col" style="gap:10px">
             ${l ? `<button class="card tap" style="padding:0;overflow:hidden" data-go="lesson" data-p='{"id":"${l.id}"}'>
@@ -312,12 +317,27 @@
       countUp(el.querySelector('[data-count]'), count(), 1500, 400);
       later(() => { const b = el.querySelector('[data-w]'); if (b) b.style.width = b.dataset.w; const c = el.querySelector('[data-w2]'); if (c) c.style.width = c.dataset.w2; }, 600);
     },
-    act: { toPontes: () => { buzz(); tab('pontes'); }, toColega: () => { buzz(); tab('colega'); }, toTrilhas: () => { buzz(); tab('trilhas'); } }
+    act: { toPontes: () => { buzz(); tab('pontes'); }, toColega: () => { buzz(); tab('colega'); }, toTrilhas: () => { buzz(); tab('trilhas'); }, cert: () => { buzz(); certPreview(); } }
   };
 
   // reconhecimento presencial: certificado por critério (sem vagas) + prêmio da turma
+  const certProg = () => ({ anc: 2 + (S.done.includes(ANCHOR) ? 1 : 0), bil: 2 + (S.missoes && S.missoes.includes(3) ? 1 : 0) });
+  function certPreview() {
+    const { anc, bil } = certProg(), faltam = Math.max(0, 6 - anc) + Math.max(0, 6 - bil);
+    sheet(`<span class="eyebrow">Prévia · entregue na última roda</span>
+      <div class="cert">
+        <div class="cert-top">${A.logo(30, 'still')}<span>roda</span></div>
+        <span class="eyebrow" style="margin-top:18px">Certificado</span>
+        <h2 class="cert-name">${ME.name}</h2>
+        <p class="cert-txt">concluiu o ciclo <i>Ninguém fica de fora</i> do 8º B, com ${'6'} lições e ${'6'} bilhetes entregues em mãos aos colegas da semana.</p>
+        <div class="cert-skills"><span>BNCC 8 · Autoconhecimento</span><span>BNCC 9 · Empatia e cooperação</span><span>BNCC 10 · Responsabilidade</span></div>
+        <div class="cert-sign"><div><i></i>Professora Renata Souza</div><div><i></i>Orientação educacional</div></div>
+      </div>
+      <p class="small" style="margin-top:14px">Você está com ${anc} de 6 lições âncora e ${bil} de 6 bilhetes. ${faltam ? 'Faltam ' + faltam + ' passos, e tem tempo: são 8 semanas.' : 'Critério cumprido!'} Todo mundo que chegar lá recebe, sem limite de vagas.</p>
+      <button class="btn" style="margin-top:14px" data-sheet="ok">Entendi</button>`);
+  }
   function certCard() {
-    const anc = 2 + (S.done.includes(ANCHOR) ? 1 : 0), bil = 2 + (S.missoes && S.missoes.includes(3) ? 1 : 0);
+    const { anc, bil } = certProg();
     const wk = [1, 1, lessonCount() >= LESSON_GOAL ? 1 : 0, 0, 0, 0, 0, 0];
     const bar = (v, of, need) => `<div class="certbar">${Array.from({ length: of }, (_, i) => `<i class="${i < v ? 'on' : ''} ${i === need - 1 ? 'need' : ''}"></i>`).join('')}</div>`;
     return `<div class="card ink rise" style="--d:3;margin-top:14px">
@@ -330,7 +350,8 @@
         <div class="row between"><span class="h3">Prêmio da turma</span><span class="small">${wk.filter(Boolean).length} de 6 semanas</span></div>
         <p class="small" style="margin:4px 0 10px">Se a turma bater 80% na lição em 6 das 8 semanas, ganha uma roda especial: tema escolhido e um jogo.</p>
         ${bar(wk.filter(Boolean).length, 8, 6)}
-      </div></div>`;
+      </div>
+      <button class="btn light" style="margin-top:16px" data-act="cert">Ver como fica o certificado</button></div>`;
   }
   Screens.trilhas = {
     html: () => {
@@ -366,6 +387,7 @@
     },
     act: {
       lock: (t) => { buzz(); toast(t.dataset.m + ', para a turma toda junto.'); },
+      cert: () => { buzz(); certPreview(); },
       feita: () => { buzz(); toast('Feita. Vale a sua primeira resposta, e na roda a turma conversa sobre o total.'); }
     }
   };
