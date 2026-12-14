@@ -1,7 +1,7 @@
 /* Rede primeiro: sempre tenta a versão mais nova; usa o cache só sem internet.
    Segurança: a versão nova só assume se TODOS os arquivos baixaram; arquivo de estilo/código
    nunca recebe uma página HTML no lugar. */
-const V = 'roda-v10';
+const V = 'roda-v11';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'css/app.css', 'js/data.js', 'js/art.js', 'js/app.js',
   'fonts/Newsreader.woff2', 'fonts/Newsreader-italic.woff2', 'fonts/Inter.woff2',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];

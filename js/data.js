@@ -62,11 +62,11 @@ window.RODA_DATA = (function () {
   const lessons = [
     {
       id: 'l-outro-1', trail: 'outro', title: 'Quando o grupo esquece alguém', min: 4, scene: 'grupo',
-      setup: 'No intervalo, seu grupo combina o trabalho de Ciências. O Kauã chega perto, fica em pé do lado da mesa… e ninguém abre espaço.',
+      setup: 'No intervalo, seu grupo combina o trabalho de Ciências. Um colega chega perto, fica em pé do lado da mesa… e ninguém abre espaço.',
       ask: 'O que você faz?',
       options: [
-        { t: 'Chamo: “Senta aqui, tá faltando gente no grupo.”', r: 'O Kauã senta. Fica um silêncio meio estranho no começo, mas logo ele dá uma ideia boa pro experimento. Abrir espaço custou uns 5 segundos de coragem.', p: { m: 'sorteio', t: 'Senta com a gente no intervalo?', why: 'Você escolheu abrir espaço. Agora faça isso de verdade, com alguém da turma.' } },
-        { t: 'Espero alguém do grupo tomar a iniciativa.', r: 'Todo mundo espera todo mundo. Depois de um tempo, o Kauã vai embora. Ninguém fez nada de mal, mas ele aprendeu que ali não tem lugar pra ele.', p: { m: 'sorteio', t: 'Bora fazer dupla numa próxima atividade?', why: 'Esperar alguém agir é o efeito espectador. Um convite pequeno já quebra o ciclo.' } },
+        { t: 'Chamo: “Senta aqui, tá faltando gente no grupo.”', r: 'O colega senta. Fica um silêncio meio estranho no começo, mas logo ele dá uma ideia boa pro experimento. Abrir espaço custou uns 5 segundos de coragem.', p: { m: 'sorteio', t: 'Senta com a gente no intervalo?', why: 'Você escolheu abrir espaço. Agora faça isso de verdade, com alguém da turma.' } },
+        { t: 'Espero alguém do grupo tomar a iniciativa.', r: 'Todo mundo espera todo mundo. Depois de um tempo, o colega vai embora. Ninguém fez nada de mal, mas ele aprendeu que ali não tem lugar pra ele.', p: { m: 'sorteio', t: 'Bora fazer dupla numa próxima atividade?', why: 'Esperar alguém agir é o efeito espectador. Um convite pequeno já quebra o ciclo.' } },
         { t: 'Depois da aula, pergunto se ele quer entrar.', r: 'Funciona, e é mais fácil quando dá vergonha na frente dos outros. Só que, na hora, ele ficou ali de pé sem saber se era bem-vindo.', p: { m: 'sorteio', t: 'Bora fazer dupla numa próxima atividade?', why: 'Você prefere um convite mais reservado. Uma ponte é exatamente isso.' } },
         { t: 'Finjo que não vi. Não é comigo.', r: 'É uma reação comum: ninguém quer ser o “diferentão” do grupo. Mas, pra quem está de fora, o silêncio de todo mundo pesa mais do que parece.', p: { m: 'agradecer', t: 'Obrigado por me incluir', why: 'Lembra de alguém que já abriu espaço pra você? Comece agradecendo.' } }
       ],
@@ -104,7 +104,7 @@ window.RODA_DATA = (function () {
     },
     {
       id: 'l-lacos-1', trail: 'lacos', title: 'Fazer as pazes sem “mas”', min: 4, scene: 'amigos',
-      setup: 'Você e a Heloísa brigaram ontem por causa de um jogo. Você falou uma coisa pesada. Hoje ela sentou longe de você.',
+      setup: 'Você e uma colega brigaram ontem por causa de um jogo. Você falou uma coisa pesada. Hoje ela sentou longe de você.',
       ask: 'Como você puxa o assunto?',
       options: [
         { t: 'Espero ela vir falar comigo.', r: 'Pode demorar. E, enquanto isso, cada uma fica achando que a outra não liga.', p: { m: 'agradecer', t: 'Curti conversar com você', why: 'Esperar deixa a distância crescer. Dê o primeiro passo com alguém com quem você conversou bem.' } },
@@ -118,13 +118,13 @@ window.RODA_DATA = (function () {
     },
     {
       id: 'l-escolhas-1', trail: 'escolhas', title: 'O print que está rodando', min: 5, scene: 'print',
-      setup: 'Chega no seu celular uma foto do Ryan dormindo na excursão, de boca aberta, com uma legenda zoando. Já foi pra três grupos.',
+      setup: 'Chega no seu celular uma foto de um colega dormindo na excursão, de boca aberta, com uma legenda zoando. Já foi pra três grupos.',
       ask: 'O que você faz com ela?',
       options: [
-        { t: 'Encaminho. Todo mundo já viu mesmo.', r: 'Você vira mais um elo da corrente. Pro Ryan, cada encaminhada é mais uma pessoa rindo dele.', p: { m: 'sorteio', t: 'Aqui ninguém fica sozinho', why: 'Cada encaminhada pesa. Uma mensagem gentil pesa para o outro lado.' } },
+        { t: 'Encaminho. Todo mundo já viu mesmo.', r: 'Você vira mais um elo da corrente. Pra esse colega, cada encaminhada é mais uma pessoa rindo dele.', p: { m: 'sorteio', t: 'Aqui ninguém fica sozinho', why: 'Cada encaminhada pesa. Uma mensagem gentil pesa para o outro lado.' } },
         { t: 'Rio, mas não mando pra ninguém.', r: 'Você não espalhou, e isso conta. Mas quem mandou achou que você curtiu, e vai mandar a próxima.', p: { m: 'sorteio', t: 'Tamo junto', why: 'Não espalhar já conta. Agora dá pra ir além: um gesto de apoio.' } },
         { t: 'Respondo: “Apaga isso, mano, não é legal.”', r: 'Dá um frio na barriga. Mas, quando uma pessoa fala, outras costumam concordar. Muitas vezes a corrente para ali.', p: { m: 'agradecer', t: 'Valeu por parar aquela zoeira', why: 'Falar exige coragem. Se alguém já fez isso, agradeça.' } },
-        { t: 'Aviso um adulto de confiança da escola.', r: 'Se a foto já está em vários grupos, um adulto consegue agir mais rápido. Isso protege o Ryan, não te coloca contra a turma.', p: { m: 'sorteio', t: 'Bom ter você na turma', why: 'Proteger alguém também é lembrar que essa pessoa pertence à turma.' } }
+        { t: 'Aviso um adulto de confiança da escola.', r: 'Se a foto já está em vários grupos, um adulto consegue agir mais rápido. Isso protege o colega, não te coloca contra a turma.', p: { m: 'sorteio', t: 'Bom ter você na turma', why: 'Proteger alguém também é lembrar que essa pessoa pertence à turma.' } }
       ],
       skill: 'Pare, pense nas pessoas, escolha',
       takeaway: 'Espalhar imagem de alguém pra zoar é cyberbullying, e desde 2024 a lei brasileira trata isso como crime. Antes de encaminhar, pense: e se fosse eu?',
