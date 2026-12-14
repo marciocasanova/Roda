@@ -26,14 +26,15 @@
   const c7c = makeClass(21, 22, 16, [2, 9, 15]);
   const CLASSES = [
     { id: '8B', name: '8º B', names: D.classmates.map((c) => c.name), links: D.seedLinks, when: 'Quinta, 10h10', slot: 'Aula de Português',
-      done: 19, lesson: 0, votes: [6, 8, 3, 2], next: 3, goal: D.missionGoal },
+      done: 20, missions: 41, lesson: 0, votes: [6, 8, 4, 2], next: 3, goal: D.missionGoal },
     { id: '8A', name: '8º A', names: c8a.names, links: c8a.links, when: 'Quinta, 13h30', slot: 'Aula de Português',
-      done: 14, lesson: 0, votes: [4, 6, 2, 2], next: 3, goal: 52 },
+      done: 14, missions: 29, lesson: 0, votes: [4, 6, 2, 2], next: 3, goal: 52 },
     { id: '7C', name: '7º C', names: c7c.names, links: c7c.links, when: 'Sexta, 7h30', slot: 'Tutoria',
-      done: 4, lesson: 0, votes: [1, 2, 1, 0], next: 3, goal: 44 }
+      done: 4, missions: 6, lesson: 0, votes: [1, 2, 1, 0], next: 3, goal: 44 }
   ];
   const byId = (id) => CLASSES.find((c) => c.id === id);
   const THEME = 'Quem fica de fora';
+  const THEMES = ['Quando a zoeira passa do ponto', 'Como pedir desculpa de verdade', 'Quem eu sou no grupo'];
   const STARTERS = ['Uma coisa que eu admiro em você é…', 'Lembro quando você…', 'Queria te dizer que…', 'Você deixa a turma melhor quando…'];
   const ORIENT = 'Carla Mendes, orientadora educacional · sala 12 · ramal 204';
 
@@ -56,8 +57,9 @@
 
   /* Sorteio: cada presente escreve 1 e recebe 1; começa por quem tem menos conexões;
      prefere laço zero; no empate, quem escreve é mais conectado; sem repetir 4 rodas; sem mão dupla. */
+  /* Colega da semana: o sorteio de segunda cobre a turma inteira (inclusive quem vai faltar). */
   function suggest(t) {
-    const P = present(t);
+    const P = t.names.map((_, i) => i);
     if (P.length < 2) return [];
     const recent = recentSet(t);
     let best = null;
@@ -84,6 +86,18 @@
       if (best) break;
     }
     return best ? best.pairs.sort((a, b) => t.names[a[0]].localeCompare(t.names[b[0]])) : [];
+  }
+  // quem fez a lição já descobriu o colega no app (demo: subconjunto fixo do tamanho de t.done)
+  const knows = (t, w) => ((w * 37 + 11) % t.names.length) < t.done;
+  // refaz só os pares de quem ainda não viu no app
+  function redoRest(t) {
+    const P = pairsOf(t), rest = P.filter(([w]) => !knows(t, w));
+    const W = rest.map(([w]) => w), R = rest.map(([, r]) => r);
+    for (let k = 0; k < 300; k++) {
+      const sh = R.slice().sort(() => Math.random() - 0.5);
+      if (W.every((w, i) => w !== sh[i] && !isBlocked(t, w, sh[i]))) { let j = 0; P.forEach((p) => { if (!knows(t, p[0])) p[1] = sh[j++]; }); return P; }
+    }
+    return P;
   }
   function pairsOf(t) {
     if (!S.pairs[t.id]) { S.pairs[t.id] = suggest(t); save(); }
@@ -112,7 +126,7 @@
     if (!S.logged) return login();
     const t = byId(h[1]);
     if (h[0] === 'preparar' && t) return preparar(t);
-    if (h[0] === 'roda' && t) return roda(t, Math.min(6, Math.max(1, +h[2] || 1)));
+    if (h[0] === 'roda' && t) return roda(t, Math.min(7, Math.max(1, +h[2] || 1)));
     if (h[0] === 'fechar' && t) return fechar(t);
     if (h[0] === 'registros') return registros();
     return turmas();
@@ -188,7 +202,7 @@
         <div><span class="eyebrow">Preparar roda · ${t.name} · ${t.when}</span><h1 class="title">${THEME}</h1></div>
         <a class="btn accent" href="#roda/${t.id}/1">Começar a roda</a>
       </div>
-      <div class="tabs">${[['roteiro', '1 · Roteiro'], ['presenca', `2 · Presença (${names.length - abs.length})`], ['pares', `3 · Pares da ponte (${P.length})`]].map(([k, l]) => `<button class="tabbtn ${tab === k ? 'on' : ''}" data-tab="${k}">${l}</button>`).join('')}
+      <div class="tabs">${[['roteiro', '1 · Roteiro'], ['presenca', `2 · Presença (${names.length - abs.length})`], ['pares', `3 · Colegas da semana (${P.length})`]].map(([k, l]) => `<button class="tabbtn ${tab === k ? 'on' : ''}" data-tab="${k}">${l}</button>`).join('')}
         <span class="tabnext">depois: 4 · Roda → 5 · Fechar</span></div>
 
       ${tab === 'roteiro' ? `<div class="cols2 section">
@@ -199,8 +213,9 @@
             <li><b>Espelho (5 min).</b> Projete o resultado de “${esc(lesson.title)}”. Pergunte por que tanta gente escolheu cada opção.</li>
             <li><b>Votação ao vivo.</b> Conte as mãos. Se houve lição em casa, a tela compara casa e sala: a diferença costuma render a melhor conversa.</li>
             <li><b>Conversa (3 min).</b> Use as perguntas da tela. Deixe a turma falar mais que você.</li>
-            <li><b>Ponte escrita (4 min).</b> Entregue os cartões. Recolha num envelope, dê uma olhada e devolva dobrados.</li>
-            <li><b>Próxima missão (1 min).</b> Lance o tema da semana seguinte.</li>
+            <li><b>Bilhete (4 min).</b> Cada um escreve para o colega da semana. Quem não viu no app recebe o nome no cartão. Recolha, dê uma olhada.</li>
+            <li><b>Entrega em mãos (2 min).</b> Devolva os bilhetes a quem escreveu; cada um entrega ao seu colega. É a hora da revelação.</li>
+            <li><b>Semana que vem (1 min).</b> Meta da lição batida? A turma vota o tema. Segunda, o app revela o novo colega.</li>
           </ol>
           <p class="small" style="margin-top:12px"><b>Habilidade BNCC:</b> EF69LP15, discussão oral respeitando turnos de fala. <b>Tema transversal:</b> prevenção de violência e bullying (LDB, arts. 12 e 26).</p>
         </div>
@@ -225,25 +240,27 @@
       </div>` : ''}
 
       ${tab === 'presenca' ? `<div class="card section">
-        <div class="row between"><span class="eyebrow">Presença · ${names.length - abs.length} de ${names.length}</span><span class="small">Toque no nome de quem faltou. Os pares se ajustam sozinhos.</span></div>
+        <div class="row between"><span class="eyebrow">Presença · ${names.length - abs.length} de ${names.length}</span><span class="small">Toque no nome de quem faltou. O colega da semana não muda: o bilhete fica para a próxima aula.</span></div>
         <div class="chips big">${names.map((n, i) => `<span class="chip ${abs.includes(i) ? 'off' : ''}" style="--i:${i}" data-abs="${i}">${esc(n)}</span>`).join('')}</div>
-        <div class="row" style="margin-top:18px;justify-content:flex-end"><button class="btn" data-tab="pares">Próximo: pares da ponte</button></div>
+        <div class="row" style="margin-top:18px;justify-content:flex-end"><button class="btn" data-tab="pares">Próximo: colegas da semana</button></div>
       </div>` : ''}
 
       ${tab === 'pares' ? `<div class="pairs-layout section">
         <div class="card">
-          <div class="row between" style="flex-wrap:wrap"><div><span class="eyebrow">Pares sugeridos para criar laços novos</span>
-            <p class="small" style="margin-top:4px">Quem escreve → quem recebe. Para trocar, toque em um par e depois em outro.</p></div>
-            <button class="btn light small" data-p="redo">Sortear de novo</button></div>
+          <div class="row between" style="flex-wrap:wrap"><div><span class="eyebrow">Colegas da semana · sorteados na segunda</span>
+            <p class="small" style="margin-top:4px">Quem escreve → quem recebe. Só dá para trocar pares de quem ainda não viu no app.</p></div>
+            <button class="btn light small" data-p="redo">Sortear de novo os que não viram</button></div>
           ${prepMsg ? `<p class="small" style="margin-top:8px;color:var(--accent)">${prepMsg}</p>` : ''}
-          <div class="pairgrid">${P.map(([w, r], k) => `<button class="pair ${selRow === k ? 'sel' : ''} ${swapped.includes(k) ? 'swapped' : ''}" style="--i:${k}" data-row="${k}">
-            <span class="pw">${esc(names[w])}</span><span class="pa">→</span><span class="pr">${esc(names[r])}</span>${bond(t, w, r) === 0 ? '<i class="dot" title="laço novo"></i>' : ''}</button>`).join('')}</div>
-          <p class="small" style="margin-top:12px"><i class="dot" style="position:static;display:inline-block;margin-right:6px"></i>laço novo: os dois ainda não tinham trocado nenhuma ponte.</p>
+          <div class="pairgrid">${P.map(([w, r], k) => `<button class="pair ${selRow === k ? 'sel' : ''} ${swapped.includes(k) ? 'swapped' : ''} ${knows(t, w) ? 'knows' : ''} ${abs.includes(w) || abs.includes(r) ? 'off' : ''}" style="--i:${k}" data-row="${k}" title="${abs.includes(w) ? 'quem escreve faltou: bilhete na próxima aula' : abs.includes(r) ? 'quem recebe faltou: entregar na próxima aula' : knows(t, w) ? 'já sabe pelo app' : 'descobre na roda'}">
+            <span class="pw">${knows(t, w) ? '<i class="kn"></i>' : ''}${esc(names[w])}</span><span class="pa">→</span><span class="pr">${esc(names[r])}</span>${bond(t, w, r) === 0 ? '<i class="dot" title="laço novo"></i>' : ''}</button>`).join('')}</div>
+          <p class="small" style="margin-top:12px"><i class="dot" style="position:static;display:inline-block;margin-right:6px"></i>laço novo: os dois ainda não tinham trocado nenhuma ponte. <i class="kn" style="margin-left:12px"></i>já descobriu no app. Esmaecido: alguém do par faltou.</p>
         </div>
         <div>
           <div class="card ink">
             <span class="eyebrow">Resumo</span>
             <div class="stat"><b>${novel}</b><span>de ${P.length} pares são laços novos</span></div>
+            <div class="stat"><b>${P.filter(([w]) => knows(t, w)).length}</b><span>já sabem pelo app; ${P.filter(([w]) => !knows(t, w)).length} recebem o nome no cartão</span></div>
+            <div class="stat"><b>${t.missions}</b><span>missões presenciais feitas na semana</span></div>
             <div class="stat"><b>${names.length - abs.length}</b><span>presentes, ${abs.length} ${abs.length === 1 ? 'falta' : 'faltas'}</span></div>
             <button class="btn accent full" style="margin-top:14px" data-p="print">Imprimir cartões (${P.length})</button>
             <p class="small" style="margin-top:10px">A lista de pares nunca é projetada. Fica com você, no papel.</p>
@@ -261,7 +278,7 @@
       </div>` : ''}
       </div>
       <div class="print-only"><div class="cards">${P.map(([w, r], k) => `<div class="pcard">
-        <div><div class="from">Ponte escrita · ${t.name} · ${THEME}</div><div class="to">Para ${esc(names[r])}</div></div>
+        <div><div class="from">Colega da semana · ${t.name} · ${THEME}</div><div class="to">Para ${esc(names[r])}</div></div>
         <div class="start">${STARTERS[k % STARTERS.length]}</div>
         <div class="lines"></div><div class="lines"></div>
         <div class="from">De: ${esc(names[w])} (assine)</div></div>`).join('')}</div></div>
@@ -271,13 +288,14 @@
     root.querySelectorAll('[data-abs]').forEach((el) => el.onclick = () => {
       still(); const i = +el.dataset.abs, a = absentOf(t);
       S.absent[t.id] = a.includes(i) ? a.filter((x) => x !== i) : a.concat(i);
-      S.pairs[t.id] = suggest(t); selRow = null; prepMsg = ''; save(); preparar(t);
+      selRow = null; prepMsg = ''; save(); preparar(t);
     });
     root.querySelectorAll('[data-row]').forEach((el) => el.onclick = () => {
       still(); swapped = []; const k = +el.dataset.row;
       if (selRow === null) { selRow = k; prepMsg = ''; return preparar(t); }
       if (selRow === k) { selRow = null; return preparar(t); }
       const p = P[selRow], q = P[k];
+      if (knows(t, p[0]) || knows(t, q[0])) { prepMsg = 'Quem já descobriu no app mantém o colega. Troque só pares de quem descobre na roda.'; selRow = null; return preparar(t); }
       if (p[0] === q[1] || q[0] === p[1]) { prepMsg = 'Essa troca faria alguém escrever para si mesmo.'; selRow = null; return preparar(t); }
       const tmp = p[1]; p[1] = q[1]; q[1] = tmp;
       swapped = [selRow, k]; selRow = null; prepMsg = 'Troca feita.'; save(); preparar(t); swapped = [];
@@ -288,13 +306,13 @@
     root.querySelectorAll('[data-p]').forEach((el) => el.onclick = () => {
       const a = el.dataset.p;
       if (a !== 'redo') still(); else root.classList.add('anim');
-      if (a === 'redo') { S.pairs[t.id] = suggest(t); selRow = null; prepMsg = ''; save(); preparar(t); }
+      if (a === 'redo') { S.pairs[t.id] = redoRest(t); selRow = null; prepMsg = 'Refeitos só os pares de quem não viu no app.'; save(); preparar(t); }
       if (a === 'print') window.print();
       if (a === 'block') {
         const x = +document.getElementById('bA').value, y = +document.getElementById('bB').value;
         if (x === y) return;
         S.blocked[t.id] = (S.blocked[t.id] || []).concat([[x, y]]);
-        S.pairs[t.id] = suggest(t); prepMsg = 'Par bloqueado. Os pares foram sorteados de novo.'; save(); preparar(t);
+        S.pairs[t.id] = suggest(t); prepMsg = 'Par bloqueado. Na demonstração, a turma foi sorteada de novo; no uso real, o bloqueio entra antes do sorteio de segunda.'; save(); preparar(t);
       }
     });
   }
@@ -324,9 +342,10 @@
     const vv = votes[t.id] || (votes[t.id] = [0, 0, 0, 0]);
     const screens = {
       1: `<div class="split"><div><span class="eyebrow">Roda da semana · ${t.name}</span><h1>Missão: <em>ninguém sozinho</em>.</h1>
-            <div class="flow">
-              <div style="--i:0"><span class="eyebrow">Em casa, no app</span><b>${esc(lesson.title)}</b><span>cada um escolheu sozinho, sem ninguém ver</span></div>
-              <div style="--i:1"><span class="eyebrow">Hoje, aqui</span><b>A conversa continua</b><span>a turma vê o total, conversa e escreve uma ponte</span></div>
+            <div class="flow three">
+              <div style="--i:0"><span class="eyebrow">No app</span><b>${esc(lesson.title)}</b><span>cada um escolheu sozinho, sem ninguém ver</span></div>
+              <div style="--i:1"><span class="eyebrow">Na semana</span><b>${t.missions} missões</b><span>feitas ao vivo com o colega da semana</span></div>
+              <div style="--i:2"><span class="eyebrow">Hoje, aqui</span><b>A revelação</b><span>cada um entrega um bilhete e descobre quem o tirou</span></div>
             </div></div>
           <div>${rodaSvg(t, true)}</div></div>`,
       2: total >= 5 ? `<span class="eyebrow">Espelho da turma · ${total} de ${n} responderam · sem nomes</span><h1>${esc(lesson.title)}</h1>
@@ -336,34 +355,41 @@
         : `<span class="eyebrow">Espelho da turma</span><h1>Poucas respostas esta semana.</h1>
             <p class="big">Só ${total} de ${n} fizeram a lição. Para proteger quem respondeu, o resultado não aparece com menos de 5 respostas. Vamos votar ao vivo.</p>`,
       3: `<span class="eyebrow">Conversa · respeitando a vez de cada um</span><h1>O que vocês acham?</h1>
-            <ol class="qlist"><li style="--i:0">Por que tanta gente escolhe esperar alguém agir?</li><li style="--i:1">O que torna difícil ser a primeira pessoa a abrir espaço?</li><li style="--i:2">O que alguém de fora sente quando o grupo fica em silêncio?</li></ol>`,
+            <ol class="qlist"><li style="--i:0">Como foi se aproximar do seu colega da semana? Sem dizer quem é.</li><li style="--i:1">Por que tanta gente escolhe esperar alguém agir?</li><li style="--i:2">O que alguém de fora sente quando o grupo fica em silêncio?</li></ol>`,
       4: (() => { const live = vv.reduce((a, b) => a + b, 0), cmp = total >= 5 && live > 0;
         return `<span class="eyebrow">Votação ao vivo · mão levantada</span><h1>E você, o que faria?</h1>
             <p class="big">${cmp ? 'Compare: em casa ninguém via a resposta de ninguém. Aqui, todo mundo vê. Mudou alguma coisa? Por quê?' : 'Levante a mão na opção que mais parece com você. A professora conta.'}</p>
             <div class="vote ${cmp ? 'cmpon' : ''}">${total >= 5 ? '<span></span><span></span><span class="ctl hd">na sala</span><span class="cmp hd">em casa</span>' : ''}${lesson.options.map((o, i) => `<span class="letter">${L[i]}</span><span class="opt">${esc(o.t)}</span>
               <span class="ctl"><button data-v="${i}" data-d="-1" aria-label="menos">−</button><b>${vv[i]}</b><button data-v="${i}" data-d="1" aria-label="mais">+</button></span>${total >= 5 ? `<span class="cmp">${cmp ? Math.round(t.votes[i] / total * 100) + '%' : '·'}${cmp ? `<small>na sala ${Math.round(vv[i] / live * 100)}%</small>` : ''}</span>` : ''}`).join('')}</div>
             ${total >= 5 && !cmp ? '<p class="small" style="margin-top:2vh">Depois de contar, o resultado de casa aparece ao lado para comparar.</p>' : ''}`; })(),
-      5: `<span class="eyebrow">Ponte escrita · 4 minutos</span><h1>Hora da ponte.</h1>
-            <p class="big">Cada um pega o seu cartão. Escreva algo verdadeiro, assine e dobre. A professora entrega depois.</p>
+      5: `<span class="eyebrow">Bilhete · 4 minutos</span><h1>Para o seu colega da semana.</h1>
+            <p class="big">Quem descobriu no app já sabe para quem. Quem não abriu recebe o nome no cartão agora. Use o que você descobriu na semana, assine e dobre.</p>
             <div class="starters">${STARTERS.map((s, i) => `<div style="--i:${i}">${s}</div>`).join('')}</div>`,
-      6: `<span class="eyebrow">Semana que vem</span><h1>${esc(nxt.title)}</h1>
-            <p class="big">No app, até quarta: uma lição de ${nxt.min} minutos e uma ponte por dia. O app vai lembrar o que a turma conversou hoje, e na próxima roda a gente olha junto o que vocês escolheram.</p>`
+      6: `<span class="eyebrow">Entrega em mãos</span><h1>Hora da <em>revelação</em>.</h1>
+            <p class="big">Levante, procure o seu colega da semana e entregue o bilhete em mãos. Quem recebe descobre agora quem o tirou.</p>
+            <div class="starters"><div style="--i:0">Olhe nos olhos.</div><div style="--i:1">Diga só: “é seu”.</div><div style="--i:2">Leia depois, se quiser.</div><div style="--i:3">Todo mundo recebe um.</div></div>`,
+      7: (() => { const met = t.done >= Math.ceil(n * 0.8);
+        return `<span class="eyebrow">Semana que vem</span>${met ? `<h1>Meta batida: <em>vocês escolhem</em>.</h1>
+            <p class="big">Mais de 80% da turma fez a lição. Qual tema vocês querem na próxima roda? Mão levantada.</p>
+            <div class="starters">${THEMES.map((x, i) => `<div style="--i:${i}">${x}</div>`).join('')}</div>`
+          : `<h1>${esc(nxt.title)}</h1><p class="big">A meta é 80% da turma na lição: aí vocês escolhem o tema da próxima roda.</p>`}
+            <p class="big">Segunda, o app revela o novo colega da semana. Até lá: uma ponte por dia e uma lição de ${nxt.min} minutos.</p>`; })()
     };
     root.innerHTML = `<div class="proj">
       <div class="proj-main"><div class="proj-inner">${screens[k]}</div></div>
       <div class="proj-bar">
         <a class="btn light small" href="#preparar/${t.id}">Sair</a>
-        <div class="dots">${[1, 2, 3, 4, 5, 6].map((i) => `<i class="${i === k ? 'on' : ''}"></i>`).join('')}</div>
+        <div class="dots">${[1, 2, 3, 4, 5, 6, 7].map((i) => `<i class="${i === k ? 'on' : ''}"></i>`).join('')}</div>
         <div class="row">
           ${k > 1 ? `<a class="btn light small" href="#roda/${t.id}/${k - 1}">Anterior</a>` : ''}
-          ${k < 6 ? `<a class="btn small" href="#roda/${t.id}/${k + 1}">Próxima</a>` : `<a class="btn accent small" href="#fechar/${t.id}">Fechar a roda</a>`}
+          ${k < 7 ? `<a class="btn small" href="#roda/${t.id}/${k + 1}">Próxima</a>` : `<a class="btn accent small" href="#fechar/${t.id}">Fechar a roda</a>`}
         </div>
       </div></div>`;
     root.querySelectorAll('[data-v]').forEach((el) => el.onclick = () => {
       const i = +el.dataset.v; vv[i] = Math.max(0, vv[i] + +el.dataset.d); still(); roda(t, k);
     });
     projKey = (e) => {
-      if (e.key === 'ArrowRight' && k < 6) go(`#roda/${t.id}/${k + 1}`);
+      if (e.key === 'ArrowRight' && k < 7) go(`#roda/${t.id}/${k + 1}`);
       if (e.key === 'ArrowLeft' && k > 1) go(`#roda/${t.id}/${k - 1}`);
       if (e.key === 'Escape') go(`#preparar/${t.id}`);
     };
@@ -377,7 +403,7 @@
     const seg = (key, vals) => `<div class="seg">${vals.map(([v, l]) => `<button class="${c[key] === v ? 'on' : ''}" data-seg="${key}" data-val="${v}">${l}</button>`).join('')}</div>`;
     const canSave = !(c.sensitive === 'sim' && !c.forwarded);
     root.innerHTML = `<div class="wrap">${header()}
-      <a class="link" href="#roda/${t.id}/6">← Voltar à roda</a>
+      <a class="link" href="#roda/${t.id}/7">← Voltar à roda</a>
       <span class="eyebrow" style="margin-top:14px">Fechar roda · ${t.name}</span><h1 class="title">Leva 1 minuto.</h1>
       <p class="lead">Sem campo de texto: o conteúdo dos bilhetes e o que foi dito na roda nunca entram no sistema.</p>
       <div class="card section" style="max-width:640px">
@@ -399,7 +425,7 @@
       const d = new Date();
       S.registros.unshift({ turma: t.name, data: d.toLocaleDateString('pt-BR'), tema: THEME, presentes: present(t).length, total: t.names.length,
         licao: `${t.done} de ${t.names.length}`, aconteceu: c.happened, entregues: c.delivered, retidos: c.held,
-        encaminhamento: c.sensitive === 'sim' ? 'sim, à orientação' : 'não houve', novos: P.filter(([w, r]) => bond(t, w, r) === 0).length });
+        encaminhamento: c.sensitive === 'sim' ? 'sim, à orientação' : 'não houve', novos: P.filter(([w, r]) => bond(t, w, r) === 0).length, missoes: t.missions });
       S.history[t.id] = (S.history[t.id] || []).concat([P.map((p) => p.slice())]).slice(-4);
       delete S.close[t.id]; delete S.pairs[t.id]; save(); go('#registros');
     };
@@ -417,7 +443,7 @@
         <div class="map">
           <div></div><b>No app (em casa)</b><b>Na roda (em sala)</b>
           <span class="muted">Quem conduz</span><span>O próprio aluno, 3 a 5 min por dia</span><span>Professor de Português ou tutor, 15 min por semana</span>
-          <span class="muted">O que acontece</span><span>Lição com cena e escolha; ponte digital com mensagem pronta</span><span>Espelho da lição, conversa, votação, ponte escrita à mão</span>
+          <span class="muted">O que acontece</span><span>Lição com cena e escolha; ponte digital diária com mensagem pronta; revelação do colega da semana e missões presenciais</span><span>Espelho da lição, conversa, votação, bilhete ao colega da semana entregue em mãos</span>
           <span class="muted">O que vai da casa para a sala</span><span>Só o total de escolhas da turma, com 5 respostas ou mais</span><span>Nunca a escolha de um aluno, nunca quem mandou ponte para quem</span>
           <span class="muted">O que volta da sala para casa</span><span>O tema conversado e o total de bilhetes da turma</span><span>Nunca o que foi dito nem o texto dos bilhetes</span>
           <span class="muted">Quem vê o mapa de laços</span><span>O aluno vê só as próprias pontes</span><span>Professor e orientação; a turma vê a roda simbólica, sem números</span>
@@ -432,7 +458,8 @@
           <div class="kv"><span class="muted">Presentes</span><b>${r.presentes} de ${r.total}</b></div>
           <div class="kv"><span class="muted">Lição em casa</span><b>${r.licao}</b></div>
           <div class="kv"><span class="muted">Bilhetes entregues / retidos</span><b>${r.entregues} / ${r.retidos}</b></div>
-          <div class="kv"><span class="muted">Laços novos sugeridos</span><b>${r.novos}</b></div>
+          <div class="kv"><span class="muted">Laços novos (colega da semana)</span><b>${r.novos}</b></div>
+          ${r.missoes != null ? `<div class="kv"><span class="muted">Missões presenciais na semana</span><b>${r.missoes}</b></div>` : ''}
           <div class="kv"><span class="muted">Encaminhamento</span><b>${r.encaminhamento}</b></div>
           <div class="kv"><span class="muted">Habilidade BNCC</span><b>EF69LP15</b></div>
         </div></div>`).join('') || '<p class="small">Nenhuma roda fechada ainda. Prepare e conduza uma roda para ver o registro aqui.</p>'}</div>

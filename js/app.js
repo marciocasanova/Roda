@@ -3,8 +3,8 @@
   const D = window.RODA_DATA, A = window.ART;
   const C = D.classmates, ME = C[D.me];
   const KEY = 'roda-demo-v2';
-  const TABS = ['home', 'trilhas', 'pontes', 'ajuda'];
-  const fresh = () => ({ role: null, intro: false, extra: [], done: [], bridgeToday: null, reactions: {}, helpAsked: false });
+  const TABS = ['home', 'trilhas', 'pontes', 'colega', 'ajuda'];
+  const fresh = () => ({ role: null, intro: false, extra: [], done: [], bridgeToday: null, colega: null, missoes: [], ideia: null, reactions: {}, helpAsked: false });
   let S = load();
   function load() { try { return Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { return fresh(); } }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
@@ -24,6 +24,18 @@
   const trailOf = (id) => D.trails.find((t) => t.id === id);
   const nm = (c) => (['Maria', 'Ana', 'Pedro', 'João'].includes(c.name.split(' ')[0]) ? c.name : c.name.split(' ')[0]);
   const I = A.icon;
+  // colega da semana: o app revela, a semana leva para o presencial, a roda fecha com o bilhete em mãos
+  const MISSOES = [
+    { d: 'Terça', t: 'Cumprimente {n} pelo nome', s: 'Um “oi, {n}” na entrada da aula. Só isso.', c: 'BNCC 9 · CASEL: consciência social' },
+    { d: 'Quarta', t: 'Descubra uma coisa de que {n} gosta', s: 'Um jogo, uma música, um time. Numa conversa normal, sem interrogatório.', c: 'BNCC 9 · CASEL: habilidades de relacionamento' },
+    { d: 'Extra, se der', t: 'Chame {n} para fazer algo junto', s: 'Sentar perto no intervalo ou fazer dupla numa atividade.', c: 'BNCC 9 e 10 · CASEL: habilidades de relacionamento' },
+    { d: 'Quinta, na roda', t: 'Escreva e entregue o bilhete', s: 'Em papel, assinado, entregue em mãos. Use o que você descobriu na semana.', c: 'BNCC 9 · EF69LP15 na roda' }
+  ];
+  const MISS_TURMA = 38;
+  const LESSON_GOAL = Math.ceil(C.length * 0.8);
+  const lessonCount = () => 19 + (S.done.length ? 1 : 0);
+  const fill = (t, c) => t.split('{n}').join(nm(c));
+
 
   /* ---------- navegação ---------- */
   function go(name, params, how) {
@@ -146,7 +158,7 @@
           ${opt('pais', 'hug', 'Responsável', 'Relatório mensal')}
         </div>
         <div class="col" style="gap:8px;margin-top:18px">
-          <button class="btn light" data-sheet="sexta">${I('sparkle', 18)} Simular sexta-feira: a turma fecha a roda</button>
+          <button class="btn light" data-sheet="sexta">${I('sparkle', 18)} Simular o fim da semana: a turma fecha a roda</button>
           <button class="btn ghost" data-sheet="reset">Recomeçar a demonstração</button>
         </div>
         <p class="small center" style="margin-top:14px">Dados fictícios. Nada sai do seu celular.</p>`, (k) => {
@@ -201,7 +213,7 @@
   const introSlides = [
     { e: 'A ideia', t: 'Sua turma é uma <em>roda</em>.', p: 'Os 24 colegas do 8º B estão aqui, juntos. Você vê as suas pontes. Ninguém vê quantas cada colega recebeu.', art: () => `<div class="rodawrap" style="max-width:290px">${A.roda({ links: D.seedLinks, mine: true, disc: false })}</div>` },
     { e: 'Todo dia', t: 'Quatro minutos. <em>Sem certo ou errado.</em>', p: 'Cenas da vida real, uma escolha e o que costuma acontecer depois. Treino de emoções, como se treina um esporte.', art: () => `<div class="scene-card" style="max-width:320px;margin:0 auto">${A.scene('grupo')}</div>` },
-    { e: 'O combinado', t: 'Ninguém fica <em>de fora</em>.', p: 'Você manda pontes com mensagens gentis já prontas. Sem chat, sem ranking, sem comparação. A meta é da turma inteira.', art: () => `<div class="stack" style="justify-content:center">${[1, 4, 0, 10, 13].map((i, k) => `<span class="rise" style="--d:${k}">${A.avatar(C[i], 64, i === 0)}</span>`).join('')}</div>` }
+    { e: 'O combinado', t: 'Ninguém fica <em>de fora</em>.', p: 'Pontes com mensagens gentis prontas todo dia, e um colega da semana para conhecer ao vivo, com um bilhete em mãos na roda. Sem chat, sem ranking.', art: () => `<div class="stack" style="justify-content:center">${[1, 4, 0, 10, 13].map((i, k) => `<span class="rise" style="--d:${k}">${A.avatar(C[i], 64, i === 0)}</span>`).join('')}</div>` }
   ];
   Screens.intro = {
     html: (p) => {
@@ -245,6 +257,12 @@
           <div class="row between" style="margin-top:10px;font-size:13px;font-weight:600"><span>${n} de ${D.missionGoal}</span><span class="muted">${n >= D.missionGoal ? 'missão cumprida' : 'faltam ' + (D.missionGoal - n)}</span></div>
           ${n >= D.missionGoal ? `<button class="btn accent" style="margin-top:14px" data-go="celebrate" data-how="up">Ver a roda fechar</button>` : ''}
         </div>
+        <div class="card rise" style="--d:3;margin-top:12px">
+          <div class="row between"><span class="eyebrow">Meta da lição</span><span class="small">até o dia da roda</span></div>
+          <p class="small" style="margin:8px 0 12px">Se ${LESSON_GOAL} dos ${C.length} fizerem a lição da semana, a turma vota o tema da próxima roda. Ninguém vê quem fez.</p>
+          <div class="meter"><i data-w2="${Math.min(100, Math.round(lessonCount() / LESSON_GOAL * 100))}%"></i></div>
+          <div class="row between" style="margin-top:10px;font-size:13px;font-weight:600"><span>${lessonCount()} de ${LESSON_GOAL}</span><span class="muted">${lessonCount() >= LESSON_GOAL ? 'meta batida' : 'faltam ' + (LESSON_GOAL - lessonCount())}</span></div>
+        </div>
         <div class="section rise" style="--d:4"><span class="eyebrow">Para hoje</span>
           <div class="col" style="gap:10px">
             <button class="card tap" style="padding:0;overflow:hidden" data-go="lesson" data-p='{"id":"${l.id}"}'>
@@ -253,6 +271,9 @@
             </button>
             ${sent ? `<button class="card soft tap row" data-go="ponte">${A.avatar(sent, 40)}<span class="grow"><span class="h3">Ponte enviada para ${nm(sent)}</span><br><span class="small">Chega às 17h. Amanhã tem outra.</span></span><span class="chev">${I('check', 16)}</span></button>`
               : `<button class="card tap row" data-go="ponte"><span class="av" style="width:40px;height:40px;background:var(--accent-soft)">${I('pontes', 20)}</span><span class="grow"><span class="h3">Sua ponte do dia</span><br><span class="small">O sorteio já escolheu um colega.</span></span><span class="chev">${I('arrow', 16)}</span></button>`}
+            ${(() => { const col = S.colega != null ? C[S.colega] : null, nx = MISSOES.findIndex((m, i) => !S.missoes.includes(i));
+              return col ? `<button class="card tap row" data-act="toColega">${A.avatar(col, 40)}<span class="grow"><span class="small">Colega da semana · ${nx < 0 ? 'semana completa' : MISSOES[nx].d}</span><br><span class="h3">${nx < 0 ? 'Bilhete entregue. Boa!' : fill(MISSOES[nx].t, col)}</span></span><span class="chev">${I('arrow', 16)}</span></button>`
+                : `<button class="card tap row" data-act="toColega"><span class="av" style="width:40px;height:40px;background:#C9D8C2">${I('hug', 20)}</span><span class="grow"><span class="h3">Seu colega da semana</span><br><span class="small">Já foi sorteado. Descubra quem você tirou, em segredo.</span></span><span class="chev">${I('arrow', 16)}</span></button>`; })()}
           </div>
         </div>
         <div class="section rise" style="--d:5"><span class="eyebrow">Na sala</span>
@@ -261,7 +282,7 @@
             <p class="small" style="margin-top:6px">A conversa continua com a lição desta semana: <b style="color:var(--ink)">${l.title}</b>. A turma vê só o total das escolhas.</p>
             <div class="row" style="margin-top:14px;gap:12px;padding-top:12px;border-top:1px solid var(--line)">
               <span class="av" style="width:40px;height:40px;background:var(--accent-soft)">${I('pontes', 18)}</span>
-              <span class="grow"><span class="small">Da última roda</span><br><span class="h3">21 bilhetes escritos à mão</span><br><span class="small">Tema: quando alguém fica de fora. Bilhete é papel: ele não entra no app.</span></span>
+              <span class="grow"><span class="small">Da última roda</span><br><span class="h3">Todo mundo recebeu um bilhete em mãos</span><br><span class="small">Do colega da semana. Bilhete é papel: o que foi escrito não entra no app.</span></span>
             </div>
           </div>
         </div>
@@ -280,9 +301,9 @@
     },
     mount: (el) => {
       countUp(el.querySelector('[data-count]'), count(), 1500, 400);
-      later(() => { const b = el.querySelector('[data-w]'); if (b) b.style.width = b.dataset.w; }, 600);
+      later(() => { const b = el.querySelector('[data-w]'); if (b) b.style.width = b.dataset.w; const c = el.querySelector('[data-w2]'); if (c) c.style.width = c.dataset.w2; }, 600);
     },
-    act: { toPontes: () => { buzz(); tab('pontes'); } }
+    act: { toPontes: () => { buzz(); tab('pontes'); }, toColega: () => { buzz(); tab('colega'); } }
   };
 
   Screens.trilhas = {
@@ -537,6 +558,86 @@
     }
   };
 
+  // começos de bilhete: o da resposta (se for neutro) primeiro, depois os neutros da lição e os gerais
+  function bilheteOpts(l, rec) {
+    const out = [];
+    const add = (t) => { if (!out.some((o) => o.t === t)) out.push({ t }); };
+    if (rec && rec.m === 'sorteio') add(rec.t);
+    l.pontes.sorteio.forEach(add); D.bridgeNeutral.forEach(add);
+    return out.slice(0, 4);
+  }
+  const starters = () => { const l = D.lessons[0]; return bilheteOpts(l, null).map((o) => o.t); };
+
+  Screens.colega = {
+    html: () => {
+      const head = `<div class="rise" style="--d:0"><span class="eyebrow">Do app para a sala</span><h1 class="title">Colega da semana</h1></div>`;
+      if (S.colega == null) {
+        return `${head}<div data-stage>
+          <h2 class="h2 rise" style="--d:1;margin-top:18px">Quem você tirou esta semana?</h2>
+          <p class="lead rise" style="--d:1;margin:10px 0 22px">O sorteio foi feito para a turma inteira de uma vez: cada um tirou um colega, e cada colega foi tirado por alguém. Ninguém fica sem bilhete.</p>
+          <div class="slot rise" style="--d:2"><div class="slot-track" data-track><div class="slot-item"><span class="av" style="width:52px;height:52px;background:var(--surface);border-style:dashed">?</span><span class="muted">Quem será?</span></div></div></div>
+          <button class="btn accent rise" style="--d:3;margin-top:14px" data-act="spin">${I('shuffle', 18)} Descobrir</button>
+        </div>
+        <div class="section rise" style="--d:4"><span class="eyebrow">Como funciona</span>
+          <div class="card">${[['Segunda', 'O app revela seu colega da semana. É segredo.'], ['Durante a semana', 'Missões pequenas, ao vivo: cumprimentar, descobrir uma coisa, chamar para algo junto.'], ['No dia da roda', 'Você escreve o bilhete à mão e entrega. Você também recebe um.']].map(([d, t], i) => `<div class="listrow"><span class="av" style="width:32px;height:32px;background:var(--surface);font-weight:600">${i + 1}</span><span class="grow"><span class="h3">${d}</span><br><span class="small">${t}</span></span></div>`).join('')}</div></div>`;
+      }
+      const c = C[S.colega], ideia = S.ideia || starters()[0];
+      return `${head}
+        <div class="col" style="align-items:center;text-align:center;gap:0;margin-top:14px">
+          <div class="rise" style="--d:0">${A.avatar(c, 88)}</div>
+          <span class="eyebrow rise" style="--d:1;margin-top:16px">Você tirou</span>
+          <h1 class="title rise" style="--d:1;margin-top:4px">${nm(c)}</h1>
+        </div>
+        <div class="card accent rise" style="--d:2;margin-top:16px"><span class="h3">É segredo até a roda de quinta.</span><p class="small" style="margin-top:4px;color:#7A3A26">Não mostre esta tela. A graça é ${nm(c)} descobrir no bilhete.</p></div>
+        <div class="section rise" style="--d:3"><span class="eyebrow">Sua semana com ${nm(c)}</span>
+          <div class="col" style="gap:10px">${MISSOES.map((m, i) => { const ok = S.missoes.includes(i), last = i === MISSOES.length - 1;
+            return `<div class="card ${ok ? 'soft' : ''}"><div class="row" style="align-items:flex-start;gap:12px">
+              <div class="grow"><span class="small">${m.d}</span><br><span class="h3">${fill(m.t, c)}</span><p class="small" style="margin-top:4px">${fill(m.s, c)}</p>
+              ${last ? `<p class="small" style="margin-top:8px;color:var(--ink)">Seu começo: <b data-ideia>“${ideia}…”</b></p>` : ''}
+              <p class="small" style="margin-top:6px;font-size:11.5px;letter-spacing:.04em">${m.c}</p></div>
+              <button class="pillbtn" data-act="done" data-i="${i}" aria-pressed="${ok}">${I('check', 15)} ${ok ? 'Feito' : last ? 'Entreguei' : 'Fiz'}</button></div></div>`; }).join('')}</div>
+        </div>
+        <div class="section rise" style="--d:4"><span class="eyebrow">Começo do bilhete</span>
+          <div class="col" style="gap:8px">${starters().map((t) => `<button class="msg ${t === ideia ? 'sel' : ''}" data-act="idea" data-m="${t}"><span class="tick">${I('check', 13, 2.4)}</span>${t}…</button>`).join('')}</div>
+          <p class="small" style="margin-top:8px">O resto você escreve à mão, na roda. No app não existe texto livre.</p>
+        </div>
+        <p class="small center rise" style="--d:5;margin-top:22px">Missão é convite: se não der, tudo bem. Quem não abriu o app recebe o nome do colega na roda, e todo mundo escreve e recebe um bilhete.</p>
+        <div class="section rise" style="--d:6"><span class="eyebrow">Suas semanas</span>
+          <div class="card">${[[5, 'Semana 2'], [12, 'Semana 1']].map(([i, w]) => `<div class="listrow">${A.avatar(C[i], 36)}<span class="grow"><span class="h3">${nm(C[i])}</span><br><span class="small">${w} · bilhete entregue em mãos</span></span></div>`).join('')}</div></div>
+        <button class="btn ghost rise" style="--d:7;margin-top:14px" data-act="again">Sortear de novo (só na demonstração)</button>`;
+    },
+    act: {
+      spin: (t) => {
+        buzz(12); t.disabled = true; t.textContent = 'Sorteando…';
+        const target = pickTarget();
+        const pool = C.filter((c, i) => i !== D.me && i !== target);
+        const seq = []; for (let k = 0; k < 22; k++) seq.push(pool[(k * 7 + 3) % pool.length]); seq.push(C[target]);
+        const tr = cur.querySelector('[data-track]');
+        tr.style.transition = 'none'; tr.style.transform = 'translateY(0)';
+        tr.innerHTML = seq.map((c) => `<div class="slot-item">${A.avatar(c, 52)}<span>${nm(c)}</span></div>`).join('');
+        let ticks = 0; const tk = every(() => { if (++ticks < 14) buzz(4); }, 120);
+        requestAnimationFrame(() => requestAnimationFrame(() => { tr.style.transition = ''; tr.style.transform = `translateY(-${(seq.length - 1) * 92}px)`; }));
+        later(() => {
+          clearInterval(tk); buzz(20);
+          S.colega = target; S.missoes = []; save();
+          setTimeout(() => burst(24, '30%'), 200);
+          later(() => go('colega', {}, 'fade'), 1300);
+        }, 2750);
+      },
+      done: (t) => {
+        buzz(10); const i = +t.dataset.i, k = S.missoes.indexOf(i);
+        if (k >= 0) S.missoes.splice(k, 1); else S.missoes.push(i);
+        save();
+        const on = S.missoes.includes(i), last = i === MISSOES.length - 1;
+        t.setAttribute('aria-pressed', on); t.innerHTML = `${I('check', 15)} ${on ? 'Feito' : last ? 'Entreguei' : 'Fiz'}`;
+        t.closest('.card').classList.toggle('soft', on);
+        if (on) { t.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.1)' }, { transform: 'scale(1)' }], { duration: 380, easing: 'cubic-bezier(.2,.9,.3,1.12)' }); toast(last ? 'Semana completa. A roda ficou mais forte.' : '+1 nas missões da turma'); }
+      },
+      idea: (t) => { buzz(); S.ideia = t.dataset.m; save(); cur.querySelectorAll('[data-act="idea"]').forEach((b) => b.classList.toggle('sel', b === t)); const b = cur.querySelector('[data-ideia]'); if (b) b.textContent = '“' + S.ideia + '…”'; },
+      again: () => { buzz(); S.colega = null; S.missoes = []; save(); go('colega', {}, 'fade'); }
+    }
+  };
+
   Screens.pontes = {
     html: () => {
       const reacts = [['hug', 'Abraço'], ['hi5', 'Toca aqui'], ['star', 'Brilhou']];
@@ -760,7 +861,7 @@
         </div>
         <div class="card soft rise" style="--d:7;margin-top:12px">
           <div class="row" style="gap:8px">${I('shield', 18)}<span class="h3">Privacidade é regra</span></div>
-          <p class="small" style="margin-top:6px">Você não vê as escolhas da Luana nas lições nem o conteúdo das pontes. É de propósito: adolescente só treina de verdade onde se sente seguro. Sem anúncios e sem venda de dados, conforme a LGPD.</p>
+          <p class="small" style="margin-top:6px">Você não vê as escolhas da Luana nas lições nem o conteúdo das pontes e dos bilhetes. É de propósito: adolescente só treina de verdade onde se sente seguro. Sem anúncios e sem venda de dados, conforme a LGPD.</p>
         </div>`;
     },
     mount: (el) => { el.querySelectorAll('[data-count]').forEach((n) => countUp(n, +n.dataset.count, 1200, 400)); }

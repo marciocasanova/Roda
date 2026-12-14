@@ -208,3 +208,6 @@ table.pairs tr{cursor:pointer}
 .map>*{padding:10px 0;border-bottom:1px solid var(--line)}
 .map>b{font-weight:600}
 @media (max-width:700px){.map{grid-template-columns:1fr}.map>div:first-child{display:none}}
+.flow.three{grid-template-columns:1fr 1fr 1fr}
+.pair .kn,.kn{display:inline-block;width:7px;height:7px;border-radius:50%;border:1.5px solid var(--ink);margin-right:6px;vertical-align:1px}
+.pair.off{opacity:.42}
