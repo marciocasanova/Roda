@@ -122,7 +122,7 @@
   // partículas suaves que se espalham a partir de um ponto
   function burst(n, top) {
     const box = document.createElement('div'); box.className = 'burst';
-    const cols = ['#D4502C', '#2B211C', '#C9D8C2', '#CEC7E6', '#EBD9AC', '#BFD6E0'];
+    const cols = ['#FF5A4E', '#1B2140', '#C9D8C2', '#CEC7E6', '#EBD9AC', '#BFD6E0'];
     for (let i = 0; i < (n || 36); i++) {
       const it = document.createElement('i');
       const a = Math.random() * Math.PI * 2, r = 90 + Math.random() * 170;
@@ -163,7 +163,7 @@
 
   const Acts = {
     menu() {
-      const opt = (k, ic, t, s) => `<button class="card tap row" style="padding:14px 16px;${S.role === k ? 'border-color:#2B211C' : ''}" data-sheet="${k}"><span class="chev">${I(ic, 18)}</span><span class="grow"><span class="h3">${t}</span><br><span class="small">${s}</span></span>${S.role === k ? I('check', 18) : ''}</button>`;
+      const opt = (k, ic, t, s) => `<button class="card tap row" style="padding:14px 16px;${S.role === k ? 'border-color:#1B2140' : ''}" data-sheet="${k}"><span class="chev">${I(ic, 18)}</span><span class="grow"><span class="h3">${t}</span><br><span class="small">${s}</span></span>${S.role === k ? I('check', 18) : ''}</button>`;
       sheet(`<span class="eyebrow">Demonstração</span><h2 class="h2" style="margin:6px 0 16px">Ver o Roda como…</h2>
         <div class="col" style="gap:8px">
           ${opt('aluno', 'person', 'Aluno(a)', 'Luana, 8º B')}
@@ -215,9 +215,9 @@
         <p class="lead rise" style="--d:3;margin:14px 0 24px">O lado bom e seguro da vida digital da turma: cinco minutos por dia, fora da aula, para ninguém ficar de fora. Cada pessoa vê uma parte.</p>
         <div class="col" style="gap:10px">
           ${card('aluno', 4, A.avatar(ME, 44, true), 'Sou aluno(a)', 'Luana, 8º B · a experiência principal')}
-          ${card('pais', 5, `<span class="av" style="width:44px;height:44px;background:#EBC7CF">${I('hug', 20)}</span>`, 'Sou responsável', 'Avisos da semana e relatório da família')}
-          ${card('professor', 6, `<span class="av" style="width:44px;height:44px;background:#F1D89C">${I('doc', 20)}</span>`, 'Sou professor(a)', 'Resumo da turma em 5 minutos')}
-          ${card('orientador', 7, `<span class="av" style="width:44px;height:44px;background:#C9D9BE">${I('eye', 20)}</span>`, 'Sou da orientação', 'Painel de clima e evidência')}
+          ${card('pais', 5, `<span class="av" style="width:44px;height:44px;background:#FAD6E4">${I('hug', 20)}</span>`, 'Sou responsável', 'Avisos da semana e relatório da família')}
+          ${card('professor', 6, `<span class="av" style="width:44px;height:44px;background:#FFE9B8">${I('doc', 20)}</span>`, 'Sou professor(a)', 'Resumo da turma em 5 minutos')}
+          ${card('orientador', 7, `<span class="av" style="width:44px;height:44px;background:#D8F0E6">${I('eye', 20)}</span>`, 'Sou da orientação', 'Painel de clima e evidência')}
         </div>
         <p class="small center rise" style="--d:9;margin-top:22px">Alunos, escola e números são fictícios.</p>
       </div>`;
@@ -234,7 +234,7 @@
     html: (p) => {
       const i = p.i || 0, s = introSlides[i];
       return `<div class="col" style="min-height:100%;gap:0">
-        <div class="row between"><div class="row" style="gap:6px">${[0, 1, 2].map((k) => `<i style="display:block;height:4px;width:${k === i ? 28 : 12}px;border-radius:4px;background:${k <= i ? '#2B211C' : 'rgba(43,33,28,.15)'};transition:all .5s var(--ease)"></i>`).join('')}</div>
+        <div class="row between"><div class="row" style="gap:6px">${[0, 1, 2].map((k) => `<i style="display:block;height:4px;width:${k === i ? 28 : 12}px;border-radius:4px;background:${k <= i ? '#1B2140' : 'rgba(27,33,64,.15)'};transition:all .5s var(--ease)"></i>`).join('')}</div>
           ${i < 2 ? '<button class="btn ghost small" data-act="done">Pular</button>' : '<span style="height:40px"></span>'}</div>
         <div class="rise" style="--d:0;flex:1;display:flex;align-items:center;justify-content:center;min-height:280px;padding:18px 0"><div style="width:100%">${s.art()}</div></div>
         <span class="eyebrow rise" style="--d:2">${s.e}</span>
@@ -444,16 +444,16 @@
           st.innerHTML = `<div class="col" style="gap:0">
             <div class="skill-mark rise" style="--d:0"><svg viewBox="0 0 120 120" aria-hidden="true">
               <circle cx="60" cy="60" r="54" fill="${tr.color}"/>
-              <circle class="sc-draw" style="animation-delay:.3s" pathLength="1" cx="60" cy="60" r="54" fill="none" stroke="#2B211C" stroke-width="1.4"/>
-              <path class="sc-draw" style="animation-delay:.8s" pathLength="1" d="M60 30c2 17 9 24 26 26-17 2-24 9-26 26-2-17-9-24-26-26 17-2 24-9 26-26z" fill="none" stroke="#2B211C" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
+              <circle class="sc-draw" style="animation-delay:.3s" pathLength="1" cx="60" cy="60" r="54" fill="none" stroke="#1B2140" stroke-width="1.4"/>
+              <path class="sc-draw" style="animation-delay:.8s" pathLength="1" d="M60 30c2 17 9 24 26 26-17 2-24 9-26 26-2-17-9-24-26-26 17-2 24-9 26-26z" fill="none" stroke="#1B2140" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
             <span class="eyebrow center rise" style="--d:2;margin-top:20px">Habilidade nova</span>
             <h1 class="title-l center rise" style="--d:3;margin-top:8px">${l.skill}</h1>
             <p class="rise center" style="--d:4;font-family:var(--serif);font-size:20px;line-height:1.5;margin-top:16px">${l.takeaway}</p>
             <p class="small center rise" style="--d:5;margin-top:12px">${tr.casel} (CASEL) · competência ${tr.bncc}</p>
             <div class="card accent rise" style="--d:6;margin-top:22px">
-              <span class="eyebrow" style="color:#9A3A22">Agora, com a turma</span>
+              <span class="eyebrow" style="color:#C2352B">Agora, com a turma</span>
               <p class="body" style="margin-top:6px">Escolha a ponte que você quer mandar. A primeira combina com a sua resposta.</p>
-              <p class="small" style="margin-top:6px;color:#7A3A26">${rec.why}</p>
+              <p class="small" style="margin-top:6px;color:#A8362D">${rec.why}</p>
               <div class="col" style="gap:8px;margin-top:14px">${lessonOpts(l, rec).map((o, i) => `<button class="msg ${i === 0 ? 'sel' : ''}" data-act="psel" data-i="${i}"><span class="tick">${I('check', 13, 2.4)}</span><span class="grow">${o.t}<br><small class="msg-sub">${o.m === 'sorteio' ? 'Para quem o sorteio escolher' : 'Você escolhe para quem'}</small></span></button>`).join('')}</div>
             </div>
             <button class="btn accent rise" style="--d:7;margin-top:14px" data-act="finish" data-to="ponte">${I('pontes', 18)} Mandar minha ponte</button>
@@ -666,7 +666,7 @@
           <span class="eyebrow rise" style="--d:1;margin-top:16px">Você tirou</span>
           <h1 class="title rise" style="--d:1;margin-top:4px">${nm(c)}</h1>
         </div>
-        <div class="card accent rise" style="--d:2;margin-top:16px"><span class="h3">É segredo até sexta.</span><p class="small" style="margin-top:4px;color:#7A3A26">Não mostre esta tela. A graça é ${nm(c)} descobrir quando receber o bilhete. Ninguém mais sabe quem você tirou, nem a sua família.</p></div>
+        <div class="card accent rise" style="--d:2;margin-top:16px"><span class="h3">É segredo até sexta.</span><p class="small" style="margin-top:4px;color:#A8362D">Não mostre esta tela. A graça é ${nm(c)} descobrir quando receber o bilhete. Ninguém mais sabe quem você tirou, nem a sua família.</p></div>
         <div class="section rise" style="--d:3"><span class="eyebrow">Sua semana com ${nm(c)}</span>
           <div class="col" style="gap:10px">${MISSOES.map((m, i) => { const ok = S.missoes.includes(i), last = i === MISSOES.length - 1;
             return `<div class="card ${ok ? 'soft' : ''}"><div class="row" style="align-items:flex-start;gap:12px">
@@ -809,7 +809,7 @@
         });
         const ctr = cur.querySelector('.rcenter'); ctr.style.opacity = '0';
         setTimeout(() => {
-          ctr.innerHTML = `<svg width="54" height="50" viewBox="0 0 24 22" style="animation:dotIn .9s var(--spring) both" aria-hidden="true"><path d="M12 20s-7-4.2-9-8.6C1.6 8.2 3.6 5 7 5c2 0 3.6 1.2 5 3 1.4-1.8 3-3 5-3 3.4 0 5.4 3.2 4 6.4-2 4.4-9 8.6-9 8.6z" fill="#D4502C"/></svg>`;
+          ctr.innerHTML = `<svg width="54" height="50" viewBox="0 0 24 22" style="animation:dotIn .9s var(--spring) both" aria-hidden="true"><path d="M12 20s-7-4.2-9-8.6C1.6 8.2 3.6 5 7 5c2 0 3.6 1.2 5 3 1.4-1.8 3-3 5-3 3.4 0 5.4 3.2 4 6.4-2 4.4-9 8.6-9 8.6z" fill="#FF5A4E"/></svg>`;
           ctr.style.opacity = '1'; burst(50, '40%'); buzz(40);
           t.innerHTML = 'Abraço dado';
         }, 1500);

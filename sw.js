@@ -1,9 +1,9 @@
 /* Rede primeiro: sempre tenta a versão mais nova; usa o cache só sem internet.
    Segurança: a versão nova só assume se TODOS os arquivos baixaram; arquivo de estilo/código
    nunca recebe uma página HTML no lugar. */
-const V = 'roda-v18';
+const V = 'roda-v19';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'css/app.css', 'js/data.js', 'js/art.js', 'js/app.js',
-  'fonts/Newsreader.woff2', 'fonts/Newsreader-italic.woff2', 'fonts/Inter.woff2',
+  'fonts/Figtree.woff2',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(V).then((c) => Promise.all(FILES.map((f) => fetch(f, { cache: 'reload' }).then((r) => {

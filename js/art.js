@@ -1,13 +1,13 @@
 /* Roda — ilustrações em traço fino (SVG, sem imagens externas). */
 window.ART = (function () {
-  const INK = '#2B211C';
-  const TINTS = ['#EDC2AB', '#C9D9BE', '#D8CAE2', '#F1D89C', '#C3D6E0', '#EBC7CF', '#DDCFB6', '#B8D1B2'];
+  const INK = '#1B2140';
+  const TINTS = ['#FFD9D4', '#D8F0E6', '#E2DDF7', '#FFE9B8', '#D6E9F8', '#FAD6E4', '#E9E6DF', '#CDEBDD'];
   const tint = (c) => TINTS[c.id % TINTS.length];
   const initials = (c) => { const p = c.name.split(' '); return (p[0][0] + (p[1] ? p[1][0] : '')).toUpperCase(); };
 
   function avatar(c, size, me) {
     const fs = size < 34 ? 0.36 : 0.34;
-    return `<span class="av" style="width:${size}px;height:${size}px;background:${tint(c)};font-size:${Math.round(size * fs)}px${me ? ';box-shadow:0 0 0 2px #FFFBF4,0 0 0 3.5px #D4502C' : ''}" aria-hidden="true">${initials(c)}</span>`;
+    return `<span class="av" style="width:${size}px;height:${size}px;background:${tint(c)};font-size:${Math.round(size * fs)}px${me ? ';box-shadow:0 0 0 2px #FFFFFF,0 0 0 3.5px #FF5A4E' : ''}" aria-hidden="true">${initials(c)}</span>`;
   }
 
   // Marca: uma roda desenhada à mão, com 8 pontos (a turma) e uma brasa (você)
@@ -27,7 +27,7 @@ window.ART = (function () {
     for (let i = 0; i < n; i++) {
       const a = (i / n) * Math.PI * 2 - Math.PI / 2, rr = R + (i % 2 ? 0.8 : -0.6);
       const x = 50 + rr * Math.cos(a), y = 50 + rr * Math.sin(a);
-      dots += `<circle class="lg-dot" style="--i:${i};transform-origin:${x.toFixed(1)}px ${y.toFixed(1)}px" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${sz[i]}" fill="${i === 0 ? '#D4502C' : 'currentColor'}"/>`;
+      dots += `<circle class="lg-dot" style="--i:${i};transform-origin:${x.toFixed(1)}px ${y.toFixed(1)}px" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${sz[i]}" fill="${i === 0 ? '#FF5A4E' : 'currentColor'}"/>`;
     }
     return `<svg class="logo ${cls || ''}" width="${size}" height="${size}" viewBox="0 0 100 100" role="img" aria-label="Roda">
       <path class="lg-ring rough" d="${RING}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" pathLength="1" opacity=".42"/>${dots}</svg>`;
@@ -40,40 +40,40 @@ window.ART = (function () {
 
   function scene(kind) {
     const bg = { grupo: '#E3EAD9', apresentacao: '#EAE2EC', celular: '#DFE9EE', amigos: '#F4E1D3', print: '#F4E8CE' }[kind] || '#EEE';
-    const sun = { grupo: '#F1D89C', apresentacao: '#F4D1C2', celular: '#F1D89C', amigos: '#F1D89C', print: '#EDC2AB' }[kind] || '#fff';
+    const sun = { grupo: '#FFE9B8', apresentacao: '#F4D1C2', celular: '#FFE9B8', amigos: '#FFE9B8', print: '#FFD9D4' }[kind] || '#fff';
     let b = '';
     if (kind === 'grupo') {
       b = `<path d="M40 112h170" stroke="${INK}" stroke-width="1.4"/>
-        ${fig(80, 104, 1, '#FFFBF4')}${fig(125, 104, 1, '#FFFBF4')}${fig(170, 104, 1, '#FFFBF4')}
-        <g class="sc-float">${fig(268, 104, 1.05, '#D4502C')}</g>
+        ${fig(80, 104, 1, '#FFFFFF')}${fig(125, 104, 1, '#FFFFFF')}${fig(170, 104, 1, '#FFFFFF')}
+        <g class="sc-float">${fig(268, 104, 1.05, '#FF5A4E')}</g>
         <path class="sc-draw" pathLength="1" d="M196 70c18-14 36-14 50 0" fill="none" stroke="${INK}" stroke-width="1.4"/>`;
     } else if (kind === 'apresentacao') {
-      b = `<rect x="170" y="26" width="140" height="80" rx="4" fill="#FFFBF4" stroke="${INK}" stroke-width="1.4"/>
+      b = `<rect x="170" y="26" width="140" height="80" rx="4" fill="#FFFFFF" stroke="${INK}" stroke-width="1.4"/>
         <path class="sc-draw" pathLength="1" d="M186 50h80M186 66h104M186 82h56" stroke="${INK}" stroke-width="1.4" stroke-linecap="round" fill="none"/>
-        ${fig(96, 110, 1.25, '#D4502C')}
+        ${fig(96, 110, 1.25, '#FF5A4E')}
         <circle class="sc-ring" cx="96" cy="82" r="30" fill="none" stroke="${INK}" stroke-width="1"/>
         <circle class="sc-ring" style="animation-delay:1.2s" cx="96" cy="82" r="30" fill="none" stroke="${INK}" stroke-width="1"/>`;
     } else if (kind === 'celular') {
-      b = `<rect x="125" y="14" width="96" height="132" rx="14" fill="#FFFBF4" stroke="${INK}" stroke-width="1.4"/>
+      b = `<rect x="125" y="14" width="96" height="132" rx="14" fill="#FFFFFF" stroke="${INK}" stroke-width="1.4"/>
         <rect class="sc-pop" style="--d:.1s" x="137" y="32" width="56" height="16" rx="8" fill="#E1EBEF" stroke="${INK}" stroke-width="1.2"/>
-        <rect class="sc-pop" style="--d:.4s" x="137" y="56" width="44" height="34" rx="8" fill="#D4502C" stroke="${INK}" stroke-width="1.2"/>
+        <rect class="sc-pop" style="--d:.4s" x="137" y="56" width="44" height="34" rx="8" fill="#FF5A4E" stroke="${INK}" stroke-width="1.2"/>
         <rect class="sc-pop" style="--d:.7s" x="153" y="98" width="56" height="16" rx="8" fill="#E1EBEF" stroke="${INK}" stroke-width="1.2"/>
         <rect class="sc-pop" style="--d:.9s" x="161" y="120" width="48" height="16" rx="8" fill="#E1EBEF" stroke="${INK}" stroke-width="1.2"/>
-        ${fig(62, 118, 1.1, '#FFFBF4')}
-        <path class="sc-draw" pathLength="1" d="M88 66l18-10M92 84l20-2" stroke="#D4502C" stroke-width="1.6" stroke-linecap="round" fill="none"/>`;
+        ${fig(62, 118, 1.1, '#FFFFFF')}
+        <path class="sc-draw" pathLength="1" d="M88 66l18-10M92 84l20-2" stroke="#FF5A4E" stroke-width="1.6" stroke-linecap="round" fill="none"/>`;
     } else if (kind === 'amigos') {
       b = `<path d="M30 112h280" stroke="${INK}" stroke-width="1.4"/>
-        ${fig(74, 104, 1, '#FFFBF4')}
-        <g class="sc-float">${fig(266, 104, 1, '#D4502C')}</g>
+        ${fig(74, 104, 1, '#FFFFFF')}
+        <g class="sc-float">${fig(266, 104, 1, '#FF5A4E')}</g>
         <path class="sc-draw" pathLength="1" d="M104 74c40-26 90-26 132 0" fill="none" stroke="${INK}" stroke-width="1.4"/>`;
     } else if (kind === 'print') {
-      b = `<rect x="130" y="14" width="80" height="132" rx="12" fill="#FFFBF4" stroke="${INK}" stroke-width="1.4"/>
+      b = `<rect x="130" y="14" width="80" height="132" rx="12" fill="#FFFFFF" stroke="${INK}" stroke-width="1.4"/>
         <rect x="140" y="30" width="60" height="50" rx="4" fill="#F2EBD8" stroke="${INK}" stroke-width="1.2"/>
-        ${fig(170, 74, 0.7, '#D4502C')}
-        <g class="sc-fly" style="--d:0s"><path d="M232 52l28-10-6 13 6 13z" fill="#FFFBF4" stroke="${INK}" stroke-width="1.3" stroke-linejoin="round"/></g>
-        <g class="sc-fly" style="--d:.6s"><path d="M240 88l28-10-6 13 6 13z" fill="#FFFBF4" stroke="${INK}" stroke-width="1.3" stroke-linejoin="round"/></g>
-        <g class="sc-fly" style="--d:1.2s"><path d="M228 122l28-10-6 13 6 13z" fill="#FFFBF4" stroke="${INK}" stroke-width="1.3" stroke-linejoin="round"/></g>
-        ${fig(70, 118, 1.1, '#FFFBF4')}`;
+        ${fig(170, 74, 0.7, '#FF5A4E')}
+        <g class="sc-fly" style="--d:0s"><path d="M232 52l28-10-6 13 6 13z" fill="#FFFFFF" stroke="${INK}" stroke-width="1.3" stroke-linejoin="round"/></g>
+        <g class="sc-fly" style="--d:.6s"><path d="M240 88l28-10-6 13 6 13z" fill="#FFFFFF" stroke="${INK}" stroke-width="1.3" stroke-linejoin="round"/></g>
+        <g class="sc-fly" style="--d:1.2s"><path d="M228 122l28-10-6 13 6 13z" fill="#FFFFFF" stroke="${INK}" stroke-width="1.3" stroke-linejoin="round"/></g>
+        ${fig(70, 118, 1.1, '#FFFFFF')}`;
     }
     return `<svg class="scene" viewBox="0 0 340 150" role="img" aria-label="Ilustração da cena"><rect width="340" height="150" fill="${bg}"/><circle cx="300" cy="30" r="44" fill="${sun}" opacity=".55"/><path d="M0 132c60-10 120-8 180-2s110 6 160-2V150H0z" fill="#fff" opacity=".35"/><g class="boil">${b}</g></svg>`;
   }
@@ -94,15 +94,15 @@ window.ART = (function () {
     const nodes = C.map((c, i) => {
       const p = pos[i], me = i === window.RODA_DATA.me;
       return `<g class="rav ${me ? 'rav-me' : ''}" style="--i:${i}"><g class="bob">
-        ${me ? `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="17.5" fill="none" stroke="#D4502C" stroke-width="1.6"/>` : ''}
+        ${me ? `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="17.5" fill="none" stroke="#FF5A4E" stroke-width="1.6"/>` : ''}
         <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="13.5" fill="${tint(c)}" stroke="${INK}" stroke-width="1.2"/>
-        <text x="${p.x.toFixed(1)}" y="${(p.y + 3.8).toFixed(1)}" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-weight="500" font-size="11" fill="${INK}">${initials(c)}</text>
+        <text x="${p.x.toFixed(1)}" y="${(p.y + 3.8).toFixed(1)}" text-anchor="middle" font-family="Figtree, system-ui, sans-serif" font-weight="700" font-size="10.5" fill="${INK}">${initials(c)}</text>
       </g></g>`;
     }).join('');
     return `<svg class="roda" viewBox="0 0 340 340" role="img" aria-label="A roda da turma: ${n} colegas ligados por ${opts.links.length} pontes">
-      <path class="rough ${opts.mine ? 'ring-all' : ''}" d="${handRing(cx, cy, R, 1.06, 1.6)}" fill="none" stroke="${opts.mine ? INK : '#D8C9B4'}" stroke-width="${opts.mine ? 1.5 : 1.2}" stroke-linecap="round" ${opts.mine ? 'opacity=".55" pathLength="1"' : ''}/>
+      <path class="rough ${opts.mine ? 'ring-all' : ''}" d="${handRing(cx, cy, R, 1.06, 1.6)}" fill="none" stroke="${opts.mine ? INK : '#E7E9F1'}" stroke-width="${opts.mine ? 1.5 : 1.2}" stroke-linecap="round" ${opts.mine ? 'opacity=".55" pathLength="1"' : ''}/>
       <g class="rlinks rough" fill="none" stroke="${INK}" stroke-width="1" stroke-linecap="round">${links}</g>
-      ${opts.disc === false ? '' : `<path class="rough" d="${handRing(cx, cy, 58, 1.04, 1)}" fill="#FFFBF4" stroke="#D8C9B4" stroke-width="1.2"/>`}
+      ${opts.disc === false ? '' : `<path class="rough" d="${handRing(cx, cy, 58, 1.04, 1)}" fill="#FFFFFF" stroke="#E7E9F1" stroke-width="1.2"/>`}
       ${nodes}
     </svg>`;
   }

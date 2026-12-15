@@ -351,8 +351,8 @@
     const uniq = []; t.links.forEach(([a, b]) => { if (!uniq.some(([x, y]) => (x === a && y === b) || (x === b && y === a))) uniq.push([a, b]); });
     const ini = (s) => s.split(' ').map((w) => w[0]).join('').slice(0, 2);
     return `<svg viewBox="0 0 400 400" style="width:100%;display:block" role="img" aria-label="Mapa de laços da turma">
-      <g stroke="#2B211C" stroke-width="1.1" opacity=".45">${uniq.map(([a, b]) => `<line x1="${pos[a][0].toFixed(1)}" y1="${pos[a][1].toFixed(1)}" x2="${pos[b][0].toFixed(1)}" y2="${pos[b][1].toFixed(1)}"/>`).join('')}</g>
-      ${pos.map(([x, y], i) => { const z = degree(t, i) === 0; return `<g><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="13" fill="${z ? '#FBE3DA' : '#FFFBF4'}" stroke="${z ? '#D4502C' : '#2B211C'}" stroke-width="${z ? 2 : 1.2}"/><text x="${x.toFixed(1)}" y="${(y + 3.6).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="600" font-family="Inter,sans-serif" fill="#2B211C">${esc(ini(t.names[i]))}<title>${esc(t.names[i])}: ${degree(t, i)} ${degree(t, i) === 1 ? 'laço' : 'laços'}</title></text></g>`; }).join('')}</svg>`;
+      <g stroke="#1B2140" stroke-width="1.1" opacity=".45">${uniq.map(([a, b]) => `<line x1="${pos[a][0].toFixed(1)}" y1="${pos[a][1].toFixed(1)}" x2="${pos[b][0].toFixed(1)}" y2="${pos[b][1].toFixed(1)}"/>`).join('')}</g>
+      ${pos.map(([x, y], i) => { const z = degree(t, i) === 0; return `<g><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="13" fill="${z ? '#FBE3DA' : '#FFFFFF'}" stroke="${z ? '#FF5A4E' : '#1B2140'}" stroke-width="${z ? 2 : 1.2}"/><text x="${x.toFixed(1)}" y="${(y + 3.6).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="600" font-family="Inter,sans-serif" fill="#1B2140">${esc(ini(t.names[i]))}<title>${esc(t.names[i])}: ${degree(t, i)} ${degree(t, i) === 1 ? 'laço' : 'laços'}</title></text></g>`; }).join('')}</svg>`;
   }
   function rodaSvg(t, symbolic) {
     const n = t.names.length, cx = 220, cy = 220, R = 180;
@@ -365,9 +365,9 @@
     const pos = t.names.map((_, i) => { const a = (i / n) * Math.PI * 2 - Math.PI / 2; return [cx + R * Math.cos(a), cy + R * Math.sin(a)]; });
     const lines = t.links.map(([a, b], k) => { const p = pos[a], q = pos[b], mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2;
       return `<path class="rl${symbolic ? ' sym' : ''}" style="--k:${k}" pathLength="1" d="M${p[0].toFixed(1)} ${p[1].toFixed(1)}Q${(symbolic ? mx : cx + (mx - cx) * .3).toFixed(1)} ${(symbolic ? my : cy + (my - cy) * .3).toFixed(1)} ${q[0].toFixed(1)} ${q[1].toFixed(1)}"/>`; }).join('');
-    const dots = pos.map(([x, y], i) => `<g class="rav" style="--i:${i}"><g class="bob"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9" fill="#FFFBF4" stroke="#2B211C" stroke-width="1.2"/></g></g>`).join('');
+    const dots = pos.map(([x, y], i) => `<g class="rav" style="--i:${i}"><g class="bob"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9" fill="#FFFFFF" stroke="#1B2140" stroke-width="1.2"/></g></g>`).join('');
     return `<svg class="rodasvg" viewBox="0 0 440 440" role="img" aria-label="A roda da turma, sem nomes">
-      <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#D8D0C2"/><g fill="none" stroke="#2B211C" stroke-width="1" opacity=".55">${lines}</g>${dots}</svg>`;
+      <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#D8D0C2"/><g fill="none" stroke="#1B2140" stroke-width="1" opacity=".55">${lines}</g>${dots}</svg>`;
   }
   const votes = {}, revealed = {};
   function roda(t, k) {
