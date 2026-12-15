@@ -3,8 +3,8 @@
 @font-face{font-family:'Inter';src:url(../fonts/Inter.woff2) format('woff2');font-weight:100 900;font-display:swap}
 
 :root{
-  --bg:#F4F0E8; --surface:#FBF9F5; --card:#FFFFFF; --ink:#1F1E1C; --ink2:#5E5A53; --ink3:#8C867C; --line:#E2DBCF;
-  --accent:#D9482B; --accent-soft:#F7E1D9; --sage:#C9D8C2; --sand:#EBD9AC;
+  --bg:#F6EFE3; --surface:#FFFBF4; --card:#FFFFFF; --ink:#2B211C; --ink2:#6B5D52; --ink3:#9A8B7D; --line:#E6DACA;
+  --accent:#D4502C; --accent-soft:#F8DFD2; --sage:#C9D8C2; --sand:#EBD9AC;
   --serif:'Newsreader',Georgia,serif; --sans:'Inter',system-ui,-apple-system,sans-serif;
   --ease:cubic-bezier(.22,.8,.24,1);
 }
@@ -45,7 +45,7 @@ em{font-family:var(--serif);font-style:italic;font-weight:400}
 .bar{height:6px;border-radius:999px;background:#ECE6DB;overflow:hidden;margin-top:6px}
 .bar i{display:block;height:100%;background:var(--ink);border-radius:999px}
 
-.btn{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:999px;background:var(--ink);color:#F4F0E8;font-weight:600;font-size:15px;transition:transform .15s var(--ease),opacity .2s}
+.btn{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:999px;background:var(--ink);color:#F6EFE3;font-weight:600;font-size:15px;transition:transform .15s var(--ease),opacity .2s}
 .btn:active{transform:scale(.97)}
 .btn.accent{background:var(--accent)}
 .btn.light{background:var(--card);color:var(--ink);border:1px solid var(--line)}
@@ -62,7 +62,7 @@ em{font-family:var(--serif);font-style:italic;font-weight:400}
 
 .steps{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
 .step{font-size:13px;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:7px 13px;background:var(--card);color:var(--ink2)}
-.step.on{background:var(--ink);color:#F4F0E8;border-color:var(--ink)}
+.step.on{background:var(--ink);color:#F6EFE3;border-color:var(--ink)}
 
 ol.script{margin:10px 0 0;padding-left:20px;line-height:1.55;font-size:15px}
 ol.script li{margin-bottom:8px}
@@ -84,7 +84,7 @@ table.pairs tr{cursor:pointer}
 .check:last-child{border-bottom:0}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin-top:6px}
 .seg button{padding:8px 14px;font-size:13.5px;font-weight:600;color:var(--ink2)}
-.seg button.on{background:var(--ink);color:#F4F0E8}
+.seg button.on{background:var(--ink);color:#F6EFE3}
 .num{display:inline-flex;align-items:center;gap:8px;margin-top:6px}
 .num button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-weight:700}
 .num b{min-width:28px;text-align:center;font-size:16px}
@@ -141,7 +141,7 @@ table.pairs tr{cursor:pointer}
 /* ---------- Preparar: abas e pares ---------- */
 .tabs{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:20px;padding-bottom:2px}
 .tabbtn{font-size:14px;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:9px 16px;background:var(--card);color:var(--ink2);transition:all .2s var(--ease)}
-.tabbtn.on{background:var(--ink);color:#F4F0E8;border-color:var(--ink)}
+.tabbtn.on{background:var(--ink);color:#F6EFE3;border-color:var(--ink)}
 .tabnext{font-size:13px;color:var(--ink3);margin-left:6px}
 .cols2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px;align-items:start}
 .pairs-layout{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(260px,1fr);gap:20px;align-items:start}
@@ -156,7 +156,7 @@ table.pairs tr{cursor:pointer}
 .pair .pr{font-weight:600}
 .pair .pa{color:var(--ink3)}
 .dot{position:absolute;right:11px;top:50%;margin-top:-4px;width:8px;height:8px;border-radius:50%;background:#5E9C83}
-.card.ink{background:var(--ink);color:#F4F0E8;border-color:var(--ink)}
+.card.ink{background:var(--ink);color:#F6EFE3;border-color:var(--ink)}
 .card.ink .eyebrow,.card.ink .small{color:#B9B2A6}
 .stat{display:flex;align-items:baseline;gap:10px;margin-top:12px}
 .stat b{font-family:var(--serif);font-weight:450;font-size:34px;line-height:1}
